@@ -24,3 +24,12 @@ godot --path . --windowed --resolution 1280x720 --script res://tools/visual_qa.g
 ```
 
 The script switches between the three desktop window sizes and saves rendered dockyard and bridge frames under `work/capture`. The display must be large enough to support 1920×1080. Run `tests/run_checks.py` for the separate import and automated checks.
+
+## Chrome edition
+
+| ID | Steps to reproduce | Expected | Actual | Severity | Status |
+| --- | --- | --- | --- | --- | --- |
+| WEB-01 | Open the exported game in Chrome; complete naming, enter a task and run one minute of focus; enter Quiet View | The same game opens without an install, the tab title counts down, and the session pays out once | Rendered the existing game. Verified the changing title, the active timer in Quiet View and one payout of two credits. | Major | Passed |
+| WEB-02 | Complete a first session; restore cabin lights and immediately reload | Lights and balance survive reload | Reproduced the asynchronous browser-file save losing the repair. Verified the replacement browser journal retained the repair and two-credit balance after an immediate reload. | Major | Fixed |
+| WEB-03 | Open the game in a second Chrome tab at the same address | A second tab must not write the same save | The second tab displayed the already-open message while the first game remained active. | Major | Passed |
+| WEB-04 | Leave a running game tab hidden through Chrome's background throttling and Memory Saver conditions | On waking, reconcile elapsed time without granting a second reward; explain when browser notifications can be delayed | Timer and tab title were checked with another tab open in the cloud browser. Full Chrome sleep/discard and long-duration throttling were not reproduced. | Minor | Follow-up |

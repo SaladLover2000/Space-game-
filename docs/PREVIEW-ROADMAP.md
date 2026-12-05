@@ -29,3 +29,15 @@ python tools/build_preview.py --godot <godot-binary> --templates <template-folde
 ```
 
 The default build is a single Windows x64 executable; `--platform linux` builds a Linux smoke-test equivalent. The source checkout's normal save stays untouched. Preview updates keep using the separate **Little Orbit Preview** save folder. Record which revision was built and which platform was actually tested before sharing it.
+
+## Chrome edition
+
+Chrome is the primary delivery path. Export with official Godot 4.4.1 and the matching `web_nothreads_release.zip` and `web_nothreads_debug.zip` files next to each other:
+
+```
+python tools/build_web.py --godot <godot-binary> --template <web_nothreads_release.zip> --out <empty-directory>
+```
+
+This packages the existing Godot game as a static site, using compressed engine bytes and bounded resource chunks rather than changing the art or mechanics. Commit only source to GitHub. Deploy through the separate owner-private site. Do not include accounts, local profiles, browser save data, credentials, or generated preview binaries in source commits.
+
+Keep the game tab open to study. The tab title shows focus progress; Chrome may defer repainting or audio when it suspends tabs. Closing a tab ends that running instance, and a pending focus timer reopens paused from its last checkpoint. Browser saves are tied to the current profile and site, separate from desktop saves. Re-test a completed session and an immediate reload after installing a repair before each browser release.
