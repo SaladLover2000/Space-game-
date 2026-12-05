@@ -33,3 +33,13 @@ The script switches between the three desktop window sizes and saves rendered do
 | WEB-02 | Complete a first session; restore cabin lights and immediately reload | Lights and balance survive reload | Reproduced the asynchronous browser-file save losing the repair. Verified the replacement browser journal retained the repair and two-credit balance after an immediate reload. | Major | Fixed |
 | WEB-03 | Open the game in a second Chrome tab at the same address | A second tab must not write the same save | The second tab displayed the already-open message while the first game remained active. | Major | Passed |
 | WEB-04 | Leave a running game tab hidden through Chrome's background throttling and Memory Saver conditions | On waking, reconcile elapsed time without granting a second reward; explain when browser notifications can be delayed | Timer and tab title were checked with another tab open in the cloud browser. Full Chrome sleep/discard and long-duration throttling were not reproduced. | Minor | Follow-up |
+
+## First Voyage
+
+| ID | Steps to reproduce | Expected | Actual | Severity | Status |
+| --- | --- | --- | --- | --- | --- |
+| VOY-01 | Start a focus session from the Ship overview, earn 50 credits through normal completion or several sessions, then restore the engine | The first goal is visible, points to focus, and makes a meaningful repair affordable without changing the economy | The new automated playthrough advanced the real focus clock to the end of a 25-minute session and verified one 50-credit payout and one repair charge. Chrome used a separate post-study test save; the free cabin lights did not charge credits. | Major | Passed |
+| VOY-02 | Take the first flight, wait for the signal, log Echo Beacon, then immediately reload | The engine visibly propels the ship, Pip detects a named signal, and logging it survives reload | Clicked through those controls in the compiled Chrome export. Saw thrust and the beacon, then confirmed the logged beacon and repaired ship after immediate reload. No extra credits were granted. | Major | Passed |
+| VOY-03 | After Echo Beacon, open passing stations | The voyage points toward an existing exploration screen | Verified the next action opens Passing Stations. Finding a station in range, reaching the required ship level, and fitting a docking sensor remain separate progression requirements. The docking preparation checklist is a follow-up. | Minor | Follow-up |
+
+The voyage uses existing ship and robot art and preserves the cost of studious progression. Existing saved ships can take the first flight without repeating any earned upgrade.
