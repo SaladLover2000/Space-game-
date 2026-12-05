@@ -6,6 +6,7 @@ signal focus_feedback(cue: String)
 signal storage_error(message: String)
 signal storage_recovered(previous_message: String)
 signal repaired(id: String)
+signal first_signal_logged
 
 const SAVE_PATH = "user://orbit_v1.json"
 const VERSION = 1
@@ -41,7 +42,7 @@ func default_equipment() -> Dictionary:
 	return {"engine":"engine_stock", "hull":"hull_stock", "wings":"wings_stock", "paint":"paint_stock", "antenna":"antenna_stock", "lights":"lights_stock", "interior":"interior_stock", "robot_shell":"robot_shell_stock", "robot_visor":"robot_visor_stock", "robot_arms":"robot_arms_stock", "robot_legs":"robot_legs_stock", "robot_core":"robot_core_stock", "robot_paint":"robot_paint_stock"}
 
 func defaults() -> Dictionary:
-	return {"version": VERSION, "started": false, "robot": "Pip", "ship": "Little Orbit", "credits": 0, "xp": 0, "battery": 8, "owned": [], "history": [], "total_seconds": 0, "sound": true, "action_sounds": false, "controller_rumble": false, "equipped": default_equipment(), "engine_condition": 0, "expansions": [], "research": [], "focus_task": "", "saving_goal": "", "cabin_lights_restored": false, "hull_integrity": 100, "cruise_seconds": 0.0, "calm_lights": true, "quarters_decor":[], "sensor_mounts_configured":false, "sensor_mounts":{}, "robot_light":"cyan", "robot_condition":25, "robot_part_condition":{}, "engine_modules":{"pump":0,"injector":0,"cooling":0,"nozzle":0}, "flight_mode":"coast", "docked_station":"", "station_visits":0, "graffiti":"none", "callsign":"", "custom_decal":""}
+	return {"version": VERSION, "started": false, "robot": "Pip", "ship": "Little Orbit", "credits": 0, "xp": 0, "battery": 8, "owned": [], "history": [], "total_seconds": 0, "sound": true, "action_sounds": false, "controller_rumble": false, "equipped": default_equipment(), "engine_condition": 0, "expansions": [], "research": [], "focus_task": "", "saving_goal": "", "cabin_lights_restored": false, "first_signal_received": false, "hull_integrity": 100, "cruise_seconds": 0.0, "calm_lights": true, "quarters_decor":[], "sensor_mounts_configured":false, "sensor_mounts":{}, "robot_light":"cyan", "robot_condition":25, "robot_part_condition":{}, "engine_modules":{"pump":0,"injector":0,"cooling":0,"nozzle":0}, "flight_mode":"coast", "docked_station":"", "station_visits":0, "graffiti":"none", "callsign":"", "custom_decal":""}
 
 func _ready() -> void:
 	encounter_rng.randomize()
@@ -294,6 +295,18 @@ func ship_level() -> int:
 
 func flight_lock(mode: String) -> String:
 	return flight.flight_lock(mode)
+
+func shakedown_phase() -> String:
+	return flight.shakedown_phase()
+
+func shakedown_progress() -> float:
+	return flight.shakedown_progress()
+
+func begin_shakedown() -> String:
+	return flight.begin_shakedown()
+
+func log_first_signal() -> String:
+	return flight.log_first_signal()
 
 func flight_speed() -> float:
 	return flight.flight_speed()

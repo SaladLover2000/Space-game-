@@ -15,7 +15,7 @@ func valid_snapshot(value: Variant) -> bool:
 	for key in ["robot", "ship", "focus_task"]:
 		if value.has(key) and not value[key] is String:
 			return false
-	for key in ["started", "sound", "calm_lights", "cabin_lights_restored", "action_sounds", "controller_rumble"]:
+	for key in ["started", "sound", "calm_lights", "cabin_lights_restored", "first_signal_received", "action_sounds", "controller_rumble"]:
 		if value.has(key) and not value[key] is bool:
 			return false
 	for key in ["owned", "history", "expansions", "research"]:
@@ -68,6 +68,7 @@ func load_progress() -> void:
 	game.state = game.defaults()
 	game.active = {}
 	game.completion_retry_at = 0
+	game.flight.reset_shakedown()
 	var candidates: Array[Dictionary] = []
 	if game.browser_focus.available():
 		candidates.append({"text":game.browser_focus.stored_save(false),"backup":false})

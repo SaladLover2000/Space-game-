@@ -2,6 +2,10 @@ class_name OrbitFlight
 extends RefCounted
 ## Implements one domain; Game owns state and public signals.
 var game: Node
+const SHAKEDOWN_SECONDS := 6.0
+var shakedown_elapsed := 0.0
+var shakedown_running := false
+var signal_ready := false
 
 func _init(owner_game: Node) -> void:
 	game = owner_game
@@ -10,9 +14,14 @@ func advance_flight(delta: float) -> void:
 	if not game.state.started:
 		return
 	var elapsed := clampf(delta,0.0,1.0)
-	if not game.state.docked_station.is_empty(): return
+	if not game.state.docked_station.is_empty():
+		if shakedown_running:
+			reset_shakedown()
+			game.changed.emit()
+		return
 	if not game.flight_lock(game.state.flight_mode).is_empty(): game.state.flight_mode = "coast"
 	game.state.cruise_seconds += elapsed*(1.0+game.equipment_effects().cruise_percent/100.0)*game.flight_speed()
+	advance_shakedown(elapsed)
 	for event in game.asteroid_events:
 		event.age += elapsed
 		if event.age >= 5.0: game.apply_contact(event)
@@ -71,7 +80,62 @@ func flight_lock(mode: String) -> String:
 		return ""
 	return "Unknown flight mode."
 
+func shakedown_phase() -> String:
+	if game.state.first_signal_received: return "logged"
+	if signal_ready: return "signal"
+	if shakedown_running: return "flying"
+	if "engine" not in game.state.owned: return "engine"
+	return "ready"
+
+func shakedown_progress() -> float:
+	return clampf(shakedown_elapsed/SHAKEDOWN_SECONDS,0.0,1.0)
+
+func reset_shakedown() -> void:
+	shakedown_elapsed = 0.0
+	shakedown_running = false
+	signal_ready = false
+
+func begin_shakedown() -> String:
+	if not game.state.started or shakedown_phase() != "ready":
+		return "The first flight is not ready."
+	if not game.active.is_empty():
+		return "The flight can wait until your focus session ends."
+	if not game.state.docked_station.is_empty():
+		return "Undock before starting the first flight."
+	if game.state.engine_condition < 75:
+		return "Service the engine to at least 75% before flight."
+	shakedown_elapsed = 0.0
+	shakedown_running = true
+	game.changed.emit()
+	return "First flight underway. Pip is listening for a signal."
+
+func advance_shakedown(elapsed: float) -> void:
+	if not shakedown_running:
+		return
+	if game.state.engine_condition < 75 or "engine" not in game.state.owned:
+		reset_shakedown()
+		game.changed.emit()
+		return
+	shakedown_elapsed += elapsed
+	if shakedown_elapsed >= SHAKEDOWN_SECONDS:
+		shakedown_running = false
+		signal_ready = true
+		game.changed.emit()
+
+func log_first_signal() -> String:
+	if shakedown_phase() != "signal" or not game.active.is_empty():
+		return "No new signal to log yet."
+	var before: Dictionary = game.state.duplicate(true)
+	game.state.first_signal_received = true
+	if not game.commit_or_rollback(before):
+		return game.last_error
+	signal_ready = false
+	game.first_signal_logged.emit()
+	return "Echo Beacon logged. Pip has a signal to follow."
+
 func flight_speed() -> float:
+	if shakedown_running and game.state.flight_mode == "coast":
+		return 2.0
 	return 6.0 if game.state.flight_mode == "burn" else 2.5 if game.state.flight_mode == "cruise" else 1.0
 
 func set_flight_mode(mode: String) -> Dictionary:

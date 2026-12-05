@@ -96,6 +96,7 @@ func _ready() -> void:
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if interactive else Control.CURSOR_ARROW
 	Game.completed.connect(func(_credits: int, _xp: int): reaction_left = 4.0; upgrade_reaction = false)
 	Game.repaired.connect(func(_id: String): reaction_left = 2.5; upgrade_reaction = true)
+	Game.first_signal_logged.connect(func(): reaction_left = 3.5; upgrade_reaction = true)
 	mouse_exited.connect(func(): hovered_room = ""; hovered_object = -1; queue_redraw())
 	tooltip_text = ""
 	get_window().focus_exited.connect(cancel_pan)
@@ -396,6 +397,9 @@ func _draw() -> void:
 	var sky_scale := size.y/240.0
 	draw_set_transform(-sky.position*sky_scale,0,Vector2.ONE*sky_scale)
 	backdrop.draw_world(self,Game.state.cruise_seconds,sky)
+	if immersive_routes and Game.active.is_empty() and Game.shakedown_phase() in ["signal","logged"]:
+		draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
+		draw_echo_beacon()
 	draw_set_transform_matrix(camera_transform())
 	draw_asteroids()
 	draw_set_transform_matrix(view_transform())
@@ -417,8 +421,16 @@ func _draw() -> void:
 		for region in part_regions().get(slot, []):
 			draw_rect(region.grow(1), Color("f4d18b"), false, 1)
 
+func draw_echo_beacon() -> void:
+	var location := size * Vector2(0.79,0.21)
+	var diamond := PackedVector2Array([location+Vector2(0,-8),location+Vector2(8,0),location+Vector2(0,8),location+Vector2(-8,0),location+Vector2(0,-8)])
+	draw_polyline(diamond,Color("d8b36f"),1.2)
+	draw_rect(Rect2(location-Vector2(1.5,1.5),Vector2(3,3)),Color("ffe0a1"))
+	draw_line(location+Vector2(10,0),location+Vector2(23,0),Color("967749"))
+	draw_string(ThemeDB.fallback_font,location+Vector2(26,4),"ECHO BEACON",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("edcc8c"))
+
 func draw_smoke() -> void:
-	if Game.state.flight_mode in ["cruise","burn"]:
+	if Game.state.flight_mode in ["cruise","burn"] or (immersive_routes and Game.shakedown_phase() == "flying"):
 		var length := 65.0 if Game.state.flight_mode == "burn" else 35.0
 		for y in [66,100]:
 			draw_colored_polygon(PackedVector2Array([Vector2(294,y-3),Vector2(294+length,y-1),Vector2(294+length+8,y),Vector2(294+length,y+1),Vector2(294,y+3)]),Color("b56cd6"))

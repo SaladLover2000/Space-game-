@@ -74,6 +74,7 @@ const StudyFeedback = preload("res://ui/study_feedback.gd")
 var feedback: StudyFeedback
 var ship_view: ShipView
 var room_panel: VBoxContainer
+var voyage_progress: ProgressBar
 var selected_room: String = ""
 var robot_mood: Label
 var drift_status: Label
@@ -308,6 +309,8 @@ func submit_names() -> void:
 		show_page("ship")
 
 func _process(_delta: float) -> void:
+	if is_instance_valid(voyage_progress):
+		voyage_progress.value = Game.shakedown_progress()
 	contact_elapsed += _delta
 	if contact_elapsed >= 0.25:
 		contact_elapsed = 0.0
@@ -385,6 +388,7 @@ func room_text(text: String, font_size: int = 16) -> Label:
 func update_room_panel() -> void:
 	if not is_instance_valid(room_panel):
 		return
+	voyage_progress = null
 	for child in room_panel.get_children():
 		room_panel.remove_child(child)
 		child.queue_free()
@@ -392,10 +396,9 @@ func update_room_panel() -> void:
 		selected_room = ""
 	if selected_room.is_empty():
 		room_text("A HOME IN ORBIT", 20)
-		room_text("Select a room to inspect its equipment. The whole ship stays in view.")
-		room_text("%d / 3 rooms restored" % Game.state.owned.filter(func(id: String): return id in ["cockpit", "quarters", "engine"]).size())
+		room_text("%d / 3 rooms restored" % Game.state.owned.filter(func(id: String): return id in ["cockpit", "quarters", "engine"]).size(),14)
 		room_text("Cabin lights online." if Game.state.cabin_lights_restored else "Cabin lights offline.",14).modulate = Color("e8cf87")
-		room_text("No rush. Every session leaves a little light behind.")
+		build_first_voyage()
 		add_door_controls()
 		return
 	var room: Dictionary = ship_view.rooms[selected_room]
@@ -419,6 +422,51 @@ func update_room_panel() -> void:
 		button(room_panel,"Enter immersive control room",func(): show_page("bridge"))
 	if ship_view.selected_object >= 0:
 		inspect_object(selected_room, ship_view.selected_object)
+
+func build_first_voyage() -> void:
+	room_panel.add_child(HSeparator.new())
+	room_text("FIRST VOYAGE",13).modulate = Color("7de1d6")
+	if not Game.active.is_empty():
+		room_text("Pip can wait. Finish your focus session first.",14)
+		return
+	if Game.can_restore_cabin_lights():
+		button(room_panel,"Restore cabin lights",restore_cabin_lights)
+	match Game.shakedown_phase():
+		"engine":
+			var price: int = Game.repair_price("engine")
+			var remaining: int = maxi(0,price-int(Game.state.credits))
+			room_text("Get the engine running so Pip can take the ship beyond its drift.",14)
+			room_text("%d / %d credits for the engine" % [mini(Game.state.credits,price),price],14).modulate = Color("e8cf87")
+			if remaining == 0:
+				button(room_panel,"Restore engine / %d credits" % price,func(): notice = Game.purchase("engine"); refresh())
+			else:
+				button(room_panel,"Focus to earn credits",func(): focus_dock.reveal(); focus_dock.task.grab_focus())
+		"ready":
+			if not Game.state.docked_station.is_empty():
+				room_text("Undock to take the ship on its first flight.",14)
+				button(room_panel,"Open station controls",func(): show_page("stations"))
+			elif Game.state.engine_condition < 75:
+				room_text("Service the engine to at least 75% before takeoff.",14)
+				button(room_panel,"Open engine room",func(): enter_room("engine"))
+			else:
+				room_text("Engine online. Take a short test flight and listen for a signal.",14)
+				button(room_panel,"Take first flight",func(): notice = Game.begin_shakedown(); refresh())
+		"flying":
+			room_text("First flight underway. Pip is sweeping for signals.",14)
+			voyage_progress = ProgressBar.new()
+			voyage_progress.max_value = 1.0
+			voyage_progress.step = 0.0
+			voyage_progress.value = Game.shakedown_progress()
+			voyage_progress.custom_minimum_size.y = 8
+			voyage_progress.show_percentage = false
+			room_panel.add_child(voyage_progress)
+		"signal":
+			room_text("Pip found a repeating transmission: Echo Beacon.",14)
+			button(room_panel,"Log Echo Beacon",func(): notice = Game.log_first_signal(); refresh())
+		"logged":
+			room_text("Echo Beacon logged.",15).modulate = Color("e8cf87")
+			room_text("First voyage complete. Passing stations are your next route out.",14)
+			button(room_panel,"Check passing stations",func(): show_page("stations"))
 
 func activate_object(room_id: String, index: int) -> void:
 	inspect_object(room_id,index)
