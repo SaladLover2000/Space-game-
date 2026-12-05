@@ -2,6 +2,10 @@
 
 **North star:** Real focus sessions help restore Pip and a damaged ship, then let them travel farther into space. The game should ask for attention before or after a session, never during it. No penalties for missed days or forced breaks. Quiet View, cabin lights, saving goals and feedback are all optional.
 
+## Visual direction
+
+Use the existing workshop reference: cream, weathered robot panels; navy and graphite machinery; brass edges; warm practical work lights; restrained cyan instrument light. New objects and interfaces should read as part of that same detailed pixel-art world. Preserve Pip's existing modular sprites. In animation, check hands against the actual prop, body against the chair or floor, and transitions at normal playback speed. Automated pose tests back up, but don't replace, visual playtests.
+
 ## What to protect
 
 - Start a real task quickly. Let the countdown keep working when the player changes views or minimizes.

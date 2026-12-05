@@ -45,11 +45,13 @@ def export_project(godot, templates, out, revision, targets):
             env[variable] = str(scratch / name)
         config = src / "project.godot"
         project = config.read_text(encoding="utf-8")
-        project = re.sub(r'^config/name = .+$',
+        project, replacements = re.subn(r'^config/name\s*=\s*.+$',
                          'config/name = "Little Orbit Preview"\n'
                          'config/use_custom_user_dir = true\n'
                          'config/custom_user_dir_name = "Little Orbit Preview"',
                          project, count=1, flags=re.M)
+        if replacements != 1:
+            raise SystemExit('Cannot set a separate preview save directory: project name is missing.')
         project = re.sub(r"(?m)^window/size/mode=\d+$", "window/size/mode=0", project)
         project = project.replace("window/size/window_width_override=1600", "window/size/window_width_override=1280")
         project = project.replace("window/size/window_height_override=900", "window/size/window_height_override=720")

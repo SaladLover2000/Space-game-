@@ -51,7 +51,9 @@ func pose(outfit: Dictionary, time: float = 0.0, mood: String = "idle", walking:
 	var head := part_size(head_id,"source",angle)
 	var leg := part_size(legs_id,"left",angle)
 	var crouch := leg.y*0.10+absf(sin(time*6))*0.15 if walking else 1.8+sin(time*1.3)*0.15 if mood in ["inspecting","sealing","sorting"] else 0.0
-	var body_top := -leg.y - body.y + 1.0+crouch
+	var bridge_pose: bool = seated and angle == 2 and arm_targets.has("hand_angles")
+	var breathing := sin(time*1.55)*0.12 if bridge_pose else 0.0
+	var body_top := -leg.y - body.y + 1.0+crouch+breathing
 	var pieces: Array = []
 	# Backpack is behind the body; front battery/beacon modules attach later.
 	if core_id in ["robot_core_solar","robot_core_loader"]:
@@ -131,24 +133,34 @@ func pose(outfit: Dictionary, time: float = 0.0, mood: String = "idle", walking:
 				upper_angle = -0.35 if side == "left" else 0.35
 				elbow_angle = (2.1 if side == "left" else -2.1)+sin(time*2.4+(0 if side == "left" else 1))*0.12
 			var wrist_target: Variant = arm_targets.get(side)
-			if mood == "typing" and seated:
+			if mood == "typing" and seated and not wrist_target is Vector2:
 				wrist_target = Vector2((-1.0 if side == "left" else 1.0)*body.x*0.30,body_top+body.y*0.15+sin(time*8+(0 if side == "left" else PI))*0.25)
+			var upper_length := size.y*0.43
+			var lower_length := size.y*0.37
+			var shoulder := Vector2(x+size.x/2,body_top+1.5)
 			if wrist_target is Vector2:
-				var shoulder := Vector2(x+size.x/2,body_top+1.5)
-				var joint := solve_joint(shoulder,wrist_target,size.y*0.43,size.y*0.37,-1.0 if side == "left" else 1.0)
+				if bridge_pose and mood == "typing":
+					# The arms reach away from the rear camera. Project them
+					# shorter instead of flaring the elbows out in screen space.
+					var reach_projection := clampf((shoulder.distance_to(wrist_target)+size.y*0.075)/(upper_length+lower_length),0.38,1.0)
+					upper_length *= reach_projection
+					lower_length *= reach_projection
+				var joint := solve_joint(shoulder,wrist_target,upper_length,lower_length,-1.0 if side == "left" else 1.0)
 				upper_angle = joint.upper
 				elbow_angle = joint.lower
-			var upper := piece(arms_id,side,Rect2(x,body_top+1.5,size.x,size.y*0.43),upper_angle)
+			var upper := piece(arms_id,side,Rect2(x,body_top+1.5,size.x,upper_length),upper_angle)
 			upper.source = Rect2(full.position,Vector2(full.size.x,full.size.y*0.43))
 			upper.segment = "upper_arm"
 			pieces.append(upper)
-			var elbow := Vector2(x+size.x/2,body_top+1.5)+Vector2(0,size.y*0.43).rotated(upper_angle)
-			var fore := piece(arms_id,side,Rect2(elbow-Vector2(size.x/2,0),Vector2(size.x,size.y*0.37)),elbow_angle)
+			var elbow := shoulder+Vector2(0,upper_length).rotated(upper_angle)
+			var fore := piece(arms_id,side,Rect2(elbow-Vector2(size.x/2,0),Vector2(size.x,lower_length)),elbow_angle)
 			fore.source = Rect2(full.position+Vector2(0,full.size.y*0.43),Vector2(full.size.x,full.size.y*0.37))
 			fore.segment = "forearm"
 			pieces.append(fore)
-			var wrist := elbow+Vector2(0,size.y*0.37).rotated(elbow_angle)
+			var wrist := elbow+Vector2(0,lower_length).rotated(elbow_angle)
 			var hand_angle := (-PI/2 if side == "left" else PI/2) if mood == "typing" and seated else elbow_angle+sin(time*2.7)*0.08
+			if bridge_pose:
+				hand_angle = arm_targets.hand_angles[side]
 			var hand := piece(arms_id,side,Rect2(wrist-Vector2(size.x/2,0),Vector2(size.x,size.y*0.2)),hand_angle)
 			hand.source = Rect2(full.position+Vector2(0,full.size.y*0.8),Vector2(full.size.x,full.size.y*0.2))
 			hand.segment = "hand"
@@ -156,7 +168,11 @@ func pose(outfit: Dictionary, time: float = 0.0, mood: String = "idle", walking:
 		else: pieces.append(piece(arms_id,side,Rect2(x,body_top+1.5,size.x,size.y),rotation))
 
 	var head_piece := piece(head_id,"source",Rect2(-head.x/2,body_top-head.y+1.0,head.x,head.y),0.0 if mood in ["sleeping","charging"] else 0.25+sin(time*1.5)*0.06 if mood == "inspecting" else 0.0)
-	if mood == "inspecting": head_piece.pivot = Vector2(0,body_top+1)
+	if bridge_pose:
+		head_piece.rotation = sin(time*1.3)*0.024
+		head_piece.pivot = Vector2(0,body_top+1)
+	elif mood == "inspecting":
+		head_piece.pivot = Vector2(0,body_top+1)
 	pieces.append(head_piece)
 	if core_id not in ["robot_core_solar","robot_core_loader"]:
 		var core := part_size(core_id,"source",angle)
