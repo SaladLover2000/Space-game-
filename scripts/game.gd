@@ -2,6 +2,7 @@ extends Node
 ## Authoritative state. UI never grants currency or mutates session progress.
 signal changed
 signal completed(credits: int, xp: int)
+signal focus_feedback(cue: String)
 signal storage_error(message: String)
 signal storage_recovered(previous_message: String)
 signal repaired(id: String)
@@ -19,6 +20,7 @@ var state: Dictionary
 var active: Dictionary = {}
 var last_tick: int = 0
 var checkpoint: float = 0.0
+var completion_retry_at: int = 0
 var save_path: String = SAVE_PATH
 var last_error: String = ""
 var data_error: String = ""
@@ -38,7 +40,7 @@ func default_equipment() -> Dictionary:
 	return {"engine":"engine_stock", "hull":"hull_stock", "wings":"wings_stock", "paint":"paint_stock", "antenna":"antenna_stock", "lights":"lights_stock", "interior":"interior_stock", "robot_shell":"robot_shell_stock", "robot_visor":"robot_visor_stock", "robot_arms":"robot_arms_stock", "robot_legs":"robot_legs_stock", "robot_core":"robot_core_stock", "robot_paint":"robot_paint_stock"}
 
 func defaults() -> Dictionary:
-	return {"version": VERSION, "started": false, "robot": "Pip", "ship": "Little Orbit", "credits": 0, "xp": 0, "battery": 8, "owned": [], "history": [], "total_seconds": 0, "sound": true, "equipped": default_equipment(), "engine_condition": 0, "expansions": [], "research": [], "focus_task": "", "saving_goal": "", "cabin_lights_restored": false, "hull_integrity": 100, "cruise_seconds": 0.0, "calm_lights": true, "quarters_decor":[], "sensor_mounts_configured":false, "sensor_mounts":{}, "robot_light":"cyan", "robot_condition":25, "robot_part_condition":{}, "engine_modules":{"pump":0,"injector":0,"cooling":0,"nozzle":0}, "flight_mode":"coast", "docked_station":"", "station_visits":0, "graffiti":"none", "callsign":"", "custom_decal":""}
+	return {"version": VERSION, "started": false, "robot": "Pip", "ship": "Little Orbit", "credits": 0, "xp": 0, "battery": 8, "owned": [], "history": [], "total_seconds": 0, "sound": true, "action_sounds": false, "controller_rumble": false, "equipped": default_equipment(), "engine_condition": 0, "expansions": [], "research": [], "focus_task": "", "saving_goal": "", "cabin_lights_restored": false, "hull_integrity": 100, "cruise_seconds": 0.0, "calm_lights": true, "quarters_decor":[], "sensor_mounts_configured":false, "sensor_mounts":{}, "robot_light":"cyan", "robot_condition":25, "robot_part_condition":{}, "engine_modules":{"pump":0,"injector":0,"cooling":0,"nozzle":0}, "flight_mode":"coast", "docked_station":"", "station_visits":0, "graffiti":"none", "callsign":"", "custom_decal":""}
 
 func _ready() -> void:
 	encounter_rng.randomize()
@@ -72,10 +74,11 @@ func _process(delta: float) -> void:
 func advance(now: int) -> void:
 	var elapsed := maxi(0, now - last_tick)
 	last_tick = now
-	if active.is_empty() or active.paused:
+	if active.is_empty():
 		return
-	active.remaining_ms = maxi(0, int(active.remaining_ms) - elapsed)
-	if active.remaining_ms == 0:
+	if not active.paused:
+		active.remaining_ms = maxi(0, int(active.remaining_ms) - elapsed)
+	if active.remaining_ms == 0 and now >= completion_retry_at:
 		finish_session()
 
 func start_session(minutes: int) -> bool:
@@ -83,30 +86,50 @@ func start_session(minutes: int) -> bool:
 		return false
 	active = {"id": str(Time.get_unix_time_from_system()) + "-" + str(Time.get_ticks_usec()), "minutes": minutes, "remaining_ms": minutes * 60000, "paused": false, "task": state.focus_task.strip_edges().left(160), "effects": equipment_effects()}
 	last_tick = Time.get_ticks_msec()
-	save_progress()
-	changed.emit()
+	completion_retry_at = 0
+	if not commit_session_change({}):
+		return false
+	focus_feedback.emit("start")
 	return true
 
-func toggle_pause() -> void:
+func toggle_pause() -> bool:
 	advance(Time.get_ticks_msec())
-	if active.is_empty():
-		return
-	if active.paused and active.get("task","" ).strip_edges().is_empty():
-		if state.focus_task.strip_edges().is_empty(): return
+	if active.is_empty() or active.remaining_ms == 0:
+		return false
+	var before := active.duplicate(true)
+	if active.paused and active.get("task","").strip_edges().is_empty():
+		if state.focus_task.strip_edges().is_empty(): return false
 		active.task = state.focus_task.strip_edges().left(160)
 	active.paused = not active.paused
-	save_progress()
-	changed.emit()
+	if not commit_session_change(before):
+		return false
+	focus_feedback.emit("pause" if active.paused else "resume")
+	return true
 
-func cancel_session() -> void:
+func cancel_session() -> bool:
+	advance(Time.get_ticks_msec())
+	if active.is_empty() or active.remaining_ms == 0:
+		return false
+	var before := active
 	active = {}
-	save_progress()
+	if not commit_session_change(before):
+		return false
+	focus_feedback.emit("cancel")
+	return true
+
+func commit_session_change(before: Dictionary) -> bool:
+	if not save_progress():
+		active = before
+		changed.emit()
+		return false
 	changed.emit()
+	return true
 
 func finish_session() -> void:
 	if active.is_empty() or int(active.remaining_ms) > 0:
 		return
 	var session := active.duplicate(true)
+	var before := state.duplicate(true)
 	active = {} # Consume once before any signal or persistence callback.
 	for entry in state.history:
 		if entry.id == session.id:
@@ -120,7 +143,15 @@ func finish_session() -> void:
 	state.battery = mini(100, int(state.battery) + minutes * int(balance.battery_per_minute) + floori(minutes*int(balance.battery_per_minute)*float(session.get("effects",{}).get("battery_percent",0))/100.0))
 	state.total_seconds += minutes * 60
 	state.history.append({"id": session.id, "minutes": minutes, "credits": credits, "xp": xp, "task": session.get("task", ""), "date": Time.get_datetime_string_from_system()})
-	save_progress() # Reward and consumed session persist in one snapshot.
+	# Commit the payout and consumed session together. A failed write can retry
+	# without visible credits or feedback, and cannot double-credit a session.
+	if not save_progress():
+		state = before
+		active = session
+		completion_retry_at = last_tick + 2000
+		changed.emit()
+		return
+	completion_retry_at = 0
 	changed.emit()
 	completed.emit(credits, xp)
 
@@ -319,7 +350,7 @@ func sync_equipped_sensor(slot: String, id: String) -> void:
 	shop.sync_equipped_sensor(slot, id)
 
 func set_setting(key: String, value: bool) -> bool:
-	if key not in ["sound","calm_lights"]: return false
+	if key not in ["sound","calm_lights","action_sounds","controller_rumble"]: return false
 	var before := state.duplicate(true)
 	state[key] = value
 	return commit_or_rollback(before)

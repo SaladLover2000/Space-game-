@@ -15,7 +15,7 @@ func valid_snapshot(value: Variant) -> bool:
 	for key in ["robot", "ship", "focus_task"]:
 		if value.has(key) and not value[key] is String:
 			return false
-	for key in ["started", "sound", "calm_lights", "cabin_lights_restored"]:
+	for key in ["started", "sound", "calm_lights", "cabin_lights_restored", "action_sounds", "controller_rumble"]:
 		if value.has(key) and not value[key] is bool:
 			return false
 	for key in ["owned", "history", "expansions", "research"]:
@@ -67,6 +67,7 @@ func valid_snapshot(value: Variant) -> bool:
 func load_progress() -> void:
 	game.state = game.defaults()
 	game.active = {}
+	game.completion_retry_at = 0
 	for path in [game.save_path, game.save_path + ".bak"]:
 		if not FileAccess.file_exists(path):
 			continue
@@ -105,7 +106,7 @@ func load_progress() -> void:
 		var saved: Variant = game.state.get("session", {})
 		if saved is Dictionary and saved.get("id") is String and (saved.get("minutes") is float or saved.get("minutes") is int) and (saved.get("remaining_ms") is float or saved.get("remaining_ms") is int):
 			var mins := int(saved.minutes)
-			if mins >= 1 and mins <= 240 and saved.remaining_ms > 0 and saved.remaining_ms <= mins * 60000:
+			if mins >= 1 and mins <= 240 and saved.remaining_ms >= 0 and saved.remaining_ms <= mins * 60000:
 				game.active = saved.duplicate(true)
 				game.active.paused = true
 		if path.ends_with(".bak"):

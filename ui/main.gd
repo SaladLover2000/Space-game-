@@ -70,6 +70,8 @@ var compact_hide_button: Button
 var compact_pause_button: Button
 var compact_label: Label
 var sound_player: AudioStreamPlayer
+const StudyFeedback = preload("res://ui/study_feedback.gd")
+var feedback: StudyFeedback
 var ship_view: ShipView
 var room_panel: VBoxContainer
 var selected_room: String = ""
@@ -134,11 +136,16 @@ func _ready() -> void:
 	message.visible = false
 	Game.changed.connect(refresh)
 	Game.completed.connect(on_completed)
-	Game.storage_error.connect(func(text: String): notice = text; refresh())
+	Game.storage_error.connect(func(_text: String): refresh_message())
 	Game.storage_recovered.connect(func(previous: String):
 		if notice == previous:
 			notice = ""
-			refresh())
+		refresh_message())
+	feedback = StudyFeedback.new()
+	add_child(feedback)
+	Game.focus_feedback.connect(play_feedback)
+	Game.repaired.connect(func(_id: String): play_feedback("repair"))
+	Game.changed.connect(func(): feedback.apply_settings(Game.state.controller_rumble,Game.state.action_sounds))
 	sound_player = AudioStreamPlayer.new()
 	add_child(sound_player)
 	build_chime()
@@ -183,7 +190,7 @@ func set_quiet_view(enabled: bool) -> void:
 	status.visible = not quiet_active
 	scroll.visible = not quiet_active
 	quiet_panel.visible = quiet_active
-	message.visible = not quiet_active and not notice.is_empty()
+	refresh_message()
 	focus_dock.set_quiet(quiet_active)
 	if quiet_active:
 		quiet_task.text = Game.active.get("task","")
@@ -447,18 +454,17 @@ func refresh() -> void:
 		set_quiet_view(false)
 	status.text = "%s aboard %s   /   %d credits   /   %d research XP   /   Battery %d%%" % [Game.state.robot, Game.state.ship, Game.state.credits, Game.state.xp, Game.state.battery]
 	if Game.state.hull_integrity < 100: status.text += " / Hull %d%%" % Game.state.hull_integrity
-	message.text = notice
-	message.visible = not notice.is_empty() and not quiet_active
+	refresh_message()
 	update_room_panel()
-	if is_instance_valid(start_button):
-		var has_session := not Game.active.is_empty()
-		start_button.disabled = has_session
-		pause_button.disabled = not has_session
-		pause_button.text = "Resume" if has_session and Game.active.paused else "Pause"
-		duration.editable = not has_session
-		for preset in presets.get_children():
-			preset.disabled = has_session
 	update_timer()
+
+func refresh_message() -> void:
+	var error: String = Game.last_error
+	message.text = error if not error.is_empty() else notice
+	message.visible = not error.is_empty() or (not quiet_active and not notice.is_empty())
+
+func play_feedback(cue: String) -> void:
+	feedback.play(cue,Game.state.controller_rumble,Game.state.action_sounds)
 
 func time_text() -> String:
 	if Game.active.is_empty():
@@ -471,6 +477,8 @@ func update_timer() -> void:
 		focus_dock.refresh()
 	if is_instance_valid(compact_label):
 		compact_label.text = "%s\n%s" % [Game.state.robot, time_text() if not Game.active.is_empty() else "Ready"]
+		compact_pause_button.disabled = focus_dock.pause_button.disabled
+		compact_pause_button.text = focus_dock.pause_button.text
 
 func confirm_cancel() -> void:
 	if Game.active.is_empty():
@@ -478,7 +486,11 @@ func confirm_cancel() -> void:
 	var dialog := ConfirmationDialog.new()
 	dialog.dialog_text = "Cancel this session? No completion rewards will be granted."
 	add_child(dialog)
-	dialog.confirmed.connect(func(): Game.cancel_session(); notice = "Session canceled. Begin again whenever you're ready."; refresh(); dialog.queue_free())
+	dialog.confirmed.connect(func():
+		if Game.cancel_session():
+			notice = "Session canceled. Begin again whenever you're ready."
+		refresh()
+		dialog.queue_free())
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.popup_centered()
 
@@ -496,7 +508,7 @@ func open_compact() -> void:
 	compact_label = label("", 32)
 	compact_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(compact_label)
-	compact_pause_button = button(row, "Pause / Resume", func(): Game.toggle_pause())
+	compact_pause_button = button(row, "Pause / Resume", focus_dock.toggle_focus_pause)
 	compact_hide_button = button(row, "Hide timer", func(): compact_panel.hide())
 	update_timer()
 
@@ -505,6 +517,7 @@ func on_completed(credits: int, xp: int) -> void:
 	if Game.can_restore_cabin_lights() and focus_dock.context_hidden:
 		notice += " Starter fuse ready in the ship's focus bar."
 	DisplayServer.window_request_attention()
+	play_feedback("complete")
 	if Game.state.sound:
 		sound_player.play()
 	refresh()
@@ -514,8 +527,8 @@ func _notification(what: int) -> void:
 		flush_name_edits()
 		focus_dock.flush_task()
 		Game.advance(Time.get_ticks_msec())
-		Game.save_progress()
-		get_tree().quit()
+		if Game.save_progress():
+			get_tree().quit()
 
 func room_access(id: String) -> bool:
 	if companion_room == id: return true
@@ -561,8 +574,7 @@ func build_station_page() -> void:
 func apply_setting(toggle: CheckButton, key: String, value: bool) -> void:
 	if not Game.set_setting(key,value):
 		toggle.set_pressed_no_signal(Game.state[key])
-		notice = Game.last_error
-		refresh()
+		refresh_message()
 
 func depart_station() -> void:
 	if Game.undock_station(): return_to_ship()

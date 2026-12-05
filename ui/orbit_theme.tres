@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=4 format=3]
+[gd_resource type="Theme" load_steps=5 format=3]
 
 [sub_resource type="StyleBoxFlat" id="normal"]
 content_margin_left = 14.0
@@ -32,7 +32,24 @@ corner_radius_top_right = 7
 corner_radius_bottom_left = 7
 corner_radius_bottom_right = 7
 
+[sub_resource type="StyleBoxFlat" id="pressed"]
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.064, 0.12, 0.19, 1)
+border_color = Color(0.49, 0.88, 0.84, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 2
+border_width_bottom = 1
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
 [sub_resource type="StyleBoxFlat" id="focus"]
+draw_center = false
 content_margin_left = 14.0
 content_margin_right = 14.0
 content_margin_top = 8.0
@@ -52,6 +69,7 @@ corner_radius_bottom_right = 7
 default_font_size = 16
 Button/styles/normal = SubResource("normal")
 Button/styles/hover = SubResource("hover")
+Button/styles/pressed = SubResource("pressed")
 Button/styles/focus = SubResource("focus")
 LineEdit/styles/normal = SubResource("normal")
 LineEdit/styles/hover = SubResource("hover")

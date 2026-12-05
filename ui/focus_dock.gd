@@ -9,6 +9,7 @@ var starter_hint: Label
 var restore_lights: Button
 var quiet_button: Button
 var hide_button: Button
+var cancel_button: Button
 var quiet: bool = false
 var start_button: Button
 var pause_button: Button
@@ -78,10 +79,10 @@ func _ready() -> void:
 	row.add_child(controls)
 	start_button = action(controls,"Start focus",func():
 		if flush_task(): Game.start_session(int(duration.value)))
-	pause_button = action(controls,"Pause",func(): Game.toggle_pause())
+	pause_button = action(controls,"Pause",toggle_focus_pause)
 	var secondary := HBoxContainer.new()
 	controls.add_child(secondary)
-	action(secondary,"Cancel",func(): cancel_requested.emit())
+	cancel_button = action(secondary,"Cancel",func(): cancel_requested.emit())
 	hide_button = action(secondary,"Hide",func(): dismissed = true; hide())
 	quiet_button = action(secondary,"Quiet view",func(): quiet_requested.emit())
 	restore_lights = action(secondary,"Restore cabin lights",func(): cabin_lights_requested.emit())
@@ -117,6 +118,12 @@ func refresh_saving_goal() -> void:
 	if not goal.lock.is_empty():
 		saving_goal.tooltip_text += "\n" + goal.lock
 
+func toggle_focus_pause() -> void:
+	if not Game.active.is_empty() and Game.active.paused and Game.active.get("task","").strip_edges().is_empty():
+		if not flush_task():
+			return
+	Game.toggle_pause()
+
 func flush_task() -> bool:
 	if not is_instance_valid(task): return false
 	return Game.set_focus_task(task.text)
@@ -128,6 +135,7 @@ func refresh() -> void:
 	if not is_instance_valid(timer): return
 	visible = Game.state.started and not dismissed and not context_hidden
 	var active: bool = not Game.active.is_empty()
+	var settling: bool = active and Game.active.remaining_ms == 0
 	starter_hint.visible = not active and not Game.state.cabin_lights_restored
 	starter_hint.text = "Starter repair: finish a focus session to unlock the cabin lights." if Game.state.history.is_empty() else "Starter fuse ready. Restore the cabin lights for free, now or later."
 	restore_lights.visible = Game.can_restore_cabin_lights()
@@ -139,8 +147,9 @@ func refresh() -> void:
 	var minutes: int = int(Game.active.minutes) if active else int(duration.value)
 	var seconds: int = ceili(float(Game.active.remaining_ms)/1000.0) if active else minutes*60
 	timer.text = "%02d:%02d" % [seconds/60,seconds%60]
+	timer.modulate = Color("e8cf87") if settling or (active and Game.active.paused) else Color("7de1d6") if active else Color.WHITE
 	var title_ready := not task.text.strip_edges().is_empty()
-	reward.text = "Paused" if active and Game.active.paused else "Focusing" if active else "Ready" if title_ready else "Add a task to start"
+	reward.text = "Saving session" if settling else "Paused" if active and Game.active.paused else "Focusing" if active else "Ready" if title_ready else "Add a task to start"
 	var effects: Dictionary = Game.active.get("effects",{}) if not Game.active.is_empty() else Game.equipment_effects()
 	var xp := minutes*int(Game.balance.xp_per_minute)
 	xp += floori(xp*float(effects.get("xp_percent",0))/100.0)
@@ -148,7 +157,8 @@ func refresh() -> void:
 	start_button.visible = not active
 	start_button.disabled = active or not title_ready
 	pause_button.visible = active
-	pause_button.disabled = not active or (active and Game.active.paused and Game.active.get("task","").strip_edges().is_empty() and not title_ready)
+	cancel_button.disabled = not active or settling
+	pause_button.disabled = not active or settling or (active and Game.active.paused and Game.active.get("task","").strip_edges().is_empty() and not title_ready)
 	pause_button.text = "Resume" if active and Game.active.paused else "Pause"
 	duration.editable = not active
 	for button in presets.get_children(): button.disabled = active
