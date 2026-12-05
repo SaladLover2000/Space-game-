@@ -9,6 +9,7 @@ signal repaired(id: String)
 
 const SAVE_PATH = "user://orbit_v1.json"
 const VERSION = 1
+var browser_focus := preload("res://scripts/services/browser_focus.gd").new()
 var save_store := preload("res://scripts/services/save_store.gd").new(self)
 var shop := preload("res://scripts/services/shop.gd").new(self)
 var flight := preload("res://scripts/services/flight.gd").new(self)
@@ -61,6 +62,7 @@ func _ready() -> void:
 	for item in parts: parts_index[item.id] = item
 	load_progress()
 	last_tick = Time.get_ticks_msec()
+	browser_focus.install(self)
 
 func _process(delta: float) -> void:
 	advance_flight(delta)
