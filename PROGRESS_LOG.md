@@ -5,3 +5,4 @@
 - 2026-12-04 ET: Fixed the dockyard's squeezed Optics label, duplicate category heading and clipped control rows. Rendered at 1280×720, 1600×900 and 1920×1080. Source: `6b1ef0e`.
 - 2026-12-04 ET: Built the same game for Chrome and verified one real focus payout, duplicate-tab protection, and an immediate reload after repairing the cabin lights. Source: `307c246`, `741f865`.
 - 2026-12-04 ET: Added the First Voyage from focus and engine restoration through a short flight and an Echo Beacon discovery. Verified actual Chrome controls and reload; followed the discovery into Passing Stations. Source: `4a2540d`.
+- 2026-12-04 ET: Fixed Pip's body motion in the ship cutaway: footfalls now follow actual travel, the torso transfers weight and settles into a grounded working stance. Verified the damaged-ship animation in Chrome in both directions and the rendered cutaway at three window sizes. Source: `4c6cbec` (GitHub preview branch).

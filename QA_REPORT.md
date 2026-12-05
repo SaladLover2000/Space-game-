@@ -43,3 +43,12 @@ The script switches between the three desktop window sizes and saves rendered do
 | VOY-03 | After Echo Beacon, open passing stations | The voyage points toward an existing exploration screen | Verified the next action opens Passing Stations. Finding a station in range, reaching the required ship level, and fitting a docking sensor remain separate progression requirements. The docking preparation checklist is a follow-up. | Minor | Follow-up |
 
 The voyage uses existing ship and robot art and preserves the cost of studious progression. Existing saved ships can take the first flight without repeating any earned upgrade.
+
+## Pip’s cutaway body motion
+
+| ID | Steps to reproduce | Expected | Actual | Status |
+| --- | --- | --- | --- | --- |
+| ANIM-01 | From Ship → Overview, zoom in on the damaged engine and let Pip walk across the deck; start focus to send Pip back toward the cradle | Pip’s footfalls match travel, the torso shifts weight, and Pip settles without flicking back to a front-facing pose | In Chrome's isolated damaged-ship save, inspected rendered frames walking in both directions and the settled maintenance stance in the room shown in the report. No game-origin browser console errors. | Fixed |
+| ANIM-02 | Walk right and left across the cutaway; pause at the engine; repeat at different window sizes | A stance shoe remains planted during the steady part of each walk; feet stay on the deck while the torso leans into maintenance | Ten new checks passed, including measured sole contact/slip, weight transfer and settling. Captured 67 rendered frames across 1280×720, 1600×900 and 1920×1080. | Passed |
+
+The Godot 4.4.1 import and all 26 suites passed across the full run and the final targeted rerun of the timing-sensitive room-follow check (663 assertions). Chrome was tested with a separate save and the exact exported assets packaged for publication. No check on the owner's signed-in Chrome profile or physical hardware. The bridge and the separate full-screen Engine Bay were not redesigned in this fix.
