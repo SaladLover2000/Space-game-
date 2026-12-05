@@ -32,7 +32,9 @@ def export_project(godot, templates, out, revision, targets):
     archive = subprocess.check_output([
         "git", "archive", revision, "project.godot", "assets", "data", "scenes", "scripts", "ui"
     ], cwd=ROOT)
-    with tempfile.TemporaryDirectory(prefix="little-orbit-preview-") as folder:
+    tmp_parent = ROOT / "work" / "tmp"
+    tmp_parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="little-orbit-preview-", dir=tmp_parent) as folder:
         scratch = Path(folder)
         src = scratch / "source"
         src.mkdir()
