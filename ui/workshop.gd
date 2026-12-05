@@ -73,16 +73,16 @@ func _ready() -> void:
 	ship_view.interactive = true
 	ship_view.workshop_mode = true
 	preview_stage.add_child(ship_view)
-	ship_view.custom_minimum_size = Vector2(340,stage_height-90)
+	ship_view.custom_minimum_size = Vector2(340,stage_height-155)
 	ship_view.part_selected.connect(select_slot)
 	robot_preview = RobotPortrait.new()
 	robot_preview.preview_mode = true
 	robot_preview.service_mode = true
 	robot_preview.service_changed.connect(refresh)
-	robot_preview.custom_minimum_size = Vector2(340,stage_height-90)
+	robot_preview.custom_minimum_size = Vector2(340,stage_height-155)
 	preview_stage.add_child(robot_preview)
 	robot_preview.hide()
-	var turn_row := HBoxContainer.new()
+	var turn_row := HFlowContainer.new()
 	preview_stage.add_child(turn_row)
 	for index in range(4):
 		var angle: int = index
@@ -93,7 +93,7 @@ func _ready() -> void:
 	rack_button = button(preview_stage,"Hoist robot for service",toggle_rack)
 	rack_button.hide()
 	rack_status.hide()
-	var destinations := HBoxContainer.new()
+	var destinations := HFlowContainer.new()
 	preview_stage.add_child(destinations)
 	button(destinations,"Ship upgrades",func(): select_slot("engine"))
 	button(destinations,"Robot upgrades",func(): select_slot("robot_shell"))
@@ -123,7 +123,9 @@ func _ready() -> void:
 	optics_row = HBoxContainer.new()
 	optics_row.add_theme_constant_override("separation",12)
 	sidebar.add_child(optics_row)
-	text(optics_row,"Optics",15)
+	var optics_label := text(optics_row,"Optics",15)
+	optics_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	optics_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	optics_picker = OptionButton.new()
 	optics_picker.custom_minimum_size = Vector2(160,40)
 	optics_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -187,11 +189,11 @@ func _ready() -> void:
 
 func on_resized() -> void:
 	if is_instance_valid(side_scroll):
-		side_scroll.custom_minimum_size.x = clampf(size.x*0.35,300,420)
+		side_scroll.custom_minimum_size.x = clampf(size.x*0.35,330,440)
 		var stage_height := maxf(360,get_viewport_rect().size.y-250)
 		side_scroll.custom_minimum_size.y = stage_height
-		ship_view.custom_minimum_size.y = stage_height-90
-		robot_preview.custom_minimum_size.y = stage_height-90
+		ship_view.custom_minimum_size.y = stage_height-155
+		robot_preview.custom_minimum_size.y = stage_height-155
 
 func select_slot(slot: String) -> void:
 	if not SLOTS.has(slot):
@@ -201,6 +203,7 @@ func select_slot(slot: String) -> void:
 	ship_view.selected_slot = slot
 	robot_preview.visible = slot.begins_with("robot_")
 	robot_tabs.visible = robot_preview.visible
+	category_picker.visible = not robot_preview.visible
 	optics_row.visible = robot_preview.visible
 	ship_view.visible = not robot_preview.visible
 	rack_button.visible = robot_preview.visible
@@ -340,7 +343,7 @@ func build_card(item: Dictionary) -> void:
 	text(body, "Equipped" if equipped else "Owned  /  swap for free" if owned else "%d credits  /  %d research XP required" % [item.price, item.xp], 14)
 	if not owned and not lock.is_empty():
 		text(body, lock, 14).modulate = Color("e8cf87")
-	var controls := HBoxContainer.new()
+	var controls := HFlowContainer.new()
 	body.add_child(controls)
 	var id: String = item.id
 	preview_buttons[id] = button(controls, "Preview", func(): preview_part(id))
