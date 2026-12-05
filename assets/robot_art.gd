@@ -13,6 +13,9 @@ var directional: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("r
 static var neutral_atlases: Dictionary = {}
 const PAINTS = {"robot_paint_stock":"fff3dc","robot_paint_sand":"dcc9a5","robot_paint_cobalt":"92b6ea","robot_paint_sage":"9bc8ad","robot_paint_crimson":"df969b","robot_paint_gold":"e5c685"}
 var regions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/robot_atlas.json"))
+const DECK_HALF_STRIDE := 3.3
+const DECK_STANCE := 0.60
+const DECK_CYCLE_DISTANCE := 2.0*DECK_HALF_STRIDE/DECK_STANCE
 const HEIGHTS = {
 	"robot_shell_stock":14.0, "robot_shell_copper":17.0, "robot_shell_cobalt":18.0,
 	"robot_visor_stock":10.0, "robot_visor_wide":10.5, "robot_visor_amber":12.0,
@@ -39,7 +42,7 @@ func part_size(id: String, side: String = "source", angle: int = 0) -> Vector2:
 	var height: float = HEIGHTS[id]
 	return Vector2(region.size.x / region.size.y * height, height)
 
-func pose(outfit: Dictionary, time: float = 0.0, mood: String = "idle", walking: bool = false, seated: bool = false, angle: int = 0, arm_targets: Dictionary = {}) -> Array:
+func pose(outfit: Dictionary, time: float = 0.0, mood: String = "idle", walking: bool = false, seated: bool = false, angle: int = 0, arm_targets: Dictionary = {}, deck_motion: Dictionary = {}) -> Array:
 	# Locomotion owns the gait; an inspection task cannot crouch a walking actor.
 	if walking: mood = "idle"
 	var body_id := resolve("robot_shell", outfit)
@@ -51,6 +54,14 @@ func pose(outfit: Dictionary, time: float = 0.0, mood: String = "idle", walking:
 	var head := part_size(head_id,"source",angle)
 	var leg := part_size(legs_id,"left",angle)
 	var crouch := leg.y*0.10+absf(sin(time*6))*0.15 if walking else 1.8+sin(time*1.3)*0.15 if mood in ["inspecting","sealing","sorting"] else 0.0
+	var deck_step := walking and deck_motion.has("cycle")
+	var stride_phase: float = deck_motion.get("cycle",0.0)
+	var weight: float = deck_motion.get("weight",1.0)
+	if deck_step:
+		# Transfer weight twice per stride; keep the ankles reachable throughout.
+		var settle := 0.5 + 0.5*cos(TAU*2.0*(stride_phase-0.045))
+		crouch = (0.45 + 0.55*settle + 0.65*weight)*weight
+	var hip_sway := -0.27*cos(TAU*2.0*stride_phase)*weight if deck_step else 0.0
 	var bridge_pose: bool = seated and angle == 2 and arm_targets.has("hand_angles")
 	var breathing := sin(time*1.55)*0.12 if bridge_pose else 0.0
 	var body_top := -leg.y - body.y + 1.0+crouch+breathing
@@ -66,11 +77,13 @@ func pose(outfit: Dictionary, time: float = 0.0, mood: String = "idle", walking:
 		var stride := sin(time*12) * sign_side * 0.9 if walking else 0.0
 		var x := sign_side * body.x * 0.22 - size.x/2 + stride
 		if walking:
-			var cycle := fposmod(time*1.4+(0.0 if side == "left" else 0.5),1.0)
-			var stance := cycle < 0.6
-			var stride_x := lerpf(1.8,-1.8,cycle/0.6) if stance else lerpf(-1.8,1.8,(cycle-0.6)/0.4)
-			var lift_y := 0.0 if stance else sin((cycle-0.6)/0.4*PI)*1.8
-			var hip := Vector2(sign_side*body.x*0.22,-leg.y+crouch)
+			var cycle := fposmod((stride_phase if deck_step else time*1.4)+(0.0 if side == "left" else 0.5),1.0)
+			var stance := cycle < DECK_STANCE
+			var half_stride := DECK_HALF_STRIDE*weight if deck_step else 1.8
+			var swing := (cycle-DECK_STANCE)/(1.0-DECK_STANCE)
+			var stride_x := lerpf(half_stride,-half_stride,cycle/DECK_STANCE) if stance else lerpf(-half_stride,half_stride,smoothstep(0.0,1.0,swing) if deck_step else swing)
+			var lift_y := 0.0 if stance else sin(swing*PI)*(1.65*weight if deck_step else 1.8)
+			var hip := Vector2(sign_side*body.x*0.22+hip_sway,-leg.y+crouch)
 			var shoe_h := size.y*0.16
 			var foot := Vector2(sign_side*body.x*0.22+stride_x,-shoe_h-lift_y)
 			var joint := solve_joint(hip,foot,size.y*0.48,size.y*0.36,1.0)
@@ -117,6 +130,7 @@ func pose(outfit: Dictionary, time: float = 0.0, mood: String = "idle", walking:
 		var size := part_size(arms_id,side,angle)
 		var x := -body.x/2-size.x+1.5 if side == "left" else body.x/2-1.5
 		var rotation := sin(time*12) * (0.12 if side == "left" else -0.12) if walking else 0.0
+		if deck_step: rotation = -cos(TAU*(stride_phase-0.11))*(0.32 if side == "left" else -0.32)*weight
 		if seated:
 			rotation = 0.55 if side == "left" else 0.75
 		elif mood in ["working","typing","inspecting","sealing","sorting"]:
@@ -128,7 +142,10 @@ func pose(outfit: Dictionary, time: float = 0.0, mood: String = "idle", walking:
 			var phase: float = fposmod(time,8)
 			var reach := sin(clampf((phase-1)/2,0,1)*PI/2) if phase < 6.8 else (8-phase)/1.2
 			var upper_angle := -0.1-reach*0.5+sin(time*2)*0.07 if mood in ["working","typing","inspecting","sealing","sorting"] else rotation
-			var elbow_angle := -0.2-reach*0.9+sin(time*2.1+(0 if side == "left" else 1))*0.15 if mood in ["working","typing","inspecting","sealing","sorting"] else 0.35+rotation*0.5
+			var elbow_angle := -0.2-reach*0.9+sin(time*2.1+(0 if side == "left" else 1))*0.15 if mood in ["working","typing","inspecting","sealing","sorting"] else (0.22*weight if deck_step else 0.35)+rotation*0.5
+			if mood == "working" and not seated and deck_motion.has("work"):
+				upper_angle *= float(deck_motion.work)
+				elbow_angle *= float(deck_motion.work)
 			if seated:
 				upper_angle = -0.35 if side == "left" else 0.35
 				elbow_angle = (2.1 if side == "left" else -2.1)+sin(time*2.4+(0 if side == "left" else 1))*0.12
@@ -193,6 +210,21 @@ func pose(outfit: Dictionary, time: float = 0.0, mood: String = "idle", walking:
 			part.rect.position.y -= floor_y
 			if part.has("pivot"): part.pivot.y -= floor_y
 			if part.has("parent_pivot"): part.parent_pivot.y -= floor_y
+	if deck_step:
+		# Move the assembled body from its hips, not just its limbs.
+		for part in pieces:
+			if part.id == legs_id: continue
+			part.rect.position.x += hip_sway
+			part.parent_pivot = Vector2(hip_sway,-leg.y+crouch)
+			part.parent_rotation = (-0.055+0.028*sin(TAU*2.0*stride_phase))*weight
+	elif mood == "working" and not seated and deck_motion.has("work"):
+		var work_blend: float = deck_motion.work
+		var reach_phase := fposmod(time,8.0)
+		var reach_weight := smoothstep(0.8,3.0,reach_phase)*(1.0-smoothstep(6.7,8.0,reach_phase))
+		for part in pieces:
+			if part.id == legs_id: continue
+			part.parent_pivot = Vector2(0,-leg.y)
+			part.parent_rotation = (-0.025-0.075*reach_weight)*work_blend
 	return pieces
 
 func piece(id: String, side: String, destination: Rect2, rotation: float = 0.0) -> Dictionary:
@@ -245,8 +277,8 @@ func finished_texture(id: String, outfit: Dictionary, angle: int = 0, mood: Stri
 func finish_color(outfit: Dictionary) -> Color:
 	return Color(PAINTS.get(outfit.get("robot_paint","robot_paint_stock"),"ffffff"))
 
-func oriented_pose(outfit: Dictionary, time: float, mood: String, walking: bool, seated: bool, angle: int, arm_targets: Dictionary = {}) -> Array:
-	var pieces := pose(outfit,time,mood,walking,seated,angle,arm_targets)
+func oriented_pose(outfit: Dictionary, time: float, mood: String, walking: bool, seated: bool, angle: int, arm_targets: Dictionary = {}, deck_motion: Dictionary = {}) -> Array:
+	var pieces := pose(outfit,time,mood,walking,seated,angle,arm_targets,deck_motion)
 	if angle == 0: return pieces
 	var view: Dictionary = directional["back" if angle == 2 else "side"]
 	var body := part_size(resolve("robot_shell",outfit))
@@ -262,13 +294,13 @@ func oriented_pose(outfit: Dictionary, time: float, mood: String, walking: bool,
 	pieces.sort_custom(func(a,b): return a.rank < b.rank)
 	return pieces
 
-func draw(target: CanvasItem, feet: Vector2, time: float, mood: String, walking: bool = false, outfit: Dictionary = {}, seated: bool = false, angle: int = 0, arm_targets: Dictionary = {}) -> void:
+func draw(target: CanvasItem, feet: Vector2, time: float, mood: String, walking: bool = false, outfit: Dictionary = {}, seated: bool = false, angle: int = 0, arm_targets: Dictionary = {}, deck_motion: Dictionary = {}) -> void:
 	if walking: mood = "idle"
 	var hop := absf(sin(time*2))*0.3 if mood in ["happy","upgraded"] and not seated else 0.0
 	var origin := feet - Vector2(0,hop)
 	var texture: Texture2D = texture_for("robot_shell_stock",angle)
 	var atlas_size := Vector2(texture.get_size())
-	for part in oriented_pose(outfit,time,mood,walking,seated,angle,arm_targets):
+	for part in oriented_pose(outfit,time,mood,walking,seated,angle,arm_targets,deck_motion):
 		var points := vertices(part)
 		for i in range(points.size()):
 			if angle == 3: points[i].x = -points[i].x
@@ -283,7 +315,7 @@ func draw(target: CanvasItem, feet: Vector2, time: float, mood: String, walking:
 	var leg_height := part_size(resolve("robot_legs",outfit),"left",angle).y
 	decals.draw(target,Rect2(origin+Vector2(-torso.x*0.35,-leg_height-torso.y+4),Vector2(torso.x*0.28,4)))
 	if not walking and not arm_targets.get("hide_tool",false) and mood in ["working","inspecting","sealing"] and (mood == "sealing" or work_action(time).holding_tool):
-		var tool: Vector2 = tool_position(outfit,time,angle,seated,mood,arm_targets)
+		var tool: Vector2 = tool_position(outfit,time,angle,seated,mood,arm_targets,deck_motion)
 		if angle == 3: tool.x = -tool.x
 		preload("res://assets/pixel_props.gd").new().draw_wrench(target,origin+tool,0.12*sin(time*3) if mood == "sealing" else -0.35)
 	# Charging deliberately has no rising letters, sparkles or moving pixels.
@@ -340,8 +372,8 @@ func work_action(time: float) -> Dictionary:
 	var phase := fposmod(time,8)
 	return {"phase":phase,"holding_tool":phase >= 2 and phase < 6.8,"description":"Collecting a tool" if phase < 2 else "Reconnecting and testing controls" if phase < 6.8 else "Returning the tool"}
 
-func tool_position(outfit: Dictionary, time: float, angle: int = 0, seated: bool = false, mood: String = "working", arm_targets: Dictionary = {}) -> Vector2:
-	for part in oriented_pose(outfit,time,mood,false,seated,angle,arm_targets):
+func tool_position(outfit: Dictionary, time: float, angle: int = 0, seated: bool = false, mood: String = "working", arm_targets: Dictionary = {}, deck_motion: Dictionary = {}) -> Vector2:
+	for part in oriented_pose(outfit,time,mood,false,seated,angle,arm_targets,deck_motion):
 		if part.get("segment","") == "hand" and part.side == "right":
 			var rect: Rect2 = part.rect
 			var point := rect.position+Vector2(rect.size.x/2,0)+Vector2(0,rect.size.y).rotated(part.rotation)

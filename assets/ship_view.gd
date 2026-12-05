@@ -55,6 +55,12 @@ var robot_tween: Tween
 var robot_destination := Vector2(143, 103)
 var waiting_hatch: String = ""
 var robot_walking: bool = false
+const DECK_WALK_SPEED := 28.0
+const GAIT_SETTLE_DISTANCE := 5.0
+var robot_facing: int = 0
+var gait_distance: float = 0.0
+var gait_weight: float = 0.0
+var work_blend: float = 0.0
 const ROOM_CAMERA_SIZE = Vector2(420, 240)
 const ShipComponents = preload("res://assets/ship_components.gd")
 var components := ShipComponents.new()
@@ -236,8 +242,21 @@ func advance_robot(delta: float) -> void:
 					target.x = robot_position.x
 				waiting_hatch = hatch
 	var previous := robot_position
-	robot_position = robot_position.move_toward(target, maxf(0.0, delta) * 150.0 * (1.0+Game.equipment_effects().move_percent/100.0))
+	robot_position = robot_position.move_toward(target, maxf(0.0, delta) * DECK_WALK_SPEED * (1.0+Game.equipment_effects().move_percent/100.0))
+	var movement := robot_position-previous
+	var was_walking := robot_walking
 	robot_walking = not robot_position.is_equal_approx(previous)
+	if robot_walking:
+		var direction_angle := (1 if movement.x > 0 else 3) if absf(movement.x) > absf(movement.y) else (0 if movement.y > 0 else 2)
+		if not was_walking or direction_angle != robot_facing: gait_distance = 0.0
+		robot_facing = direction_angle
+		gait_distance += movement.length()
+		var remaining := robot_position.distance_to(target)
+		gait_weight = smoothstep(0.0,GAIT_SETTLE_DISTANCE,minf(gait_distance,remaining))
+		work_blend = 0.0
+	else:
+		gait_weight = 0.0
+		work_blend = move_toward(work_blend,1.0 if expression() == "working" else 0.0,delta*3.0)
 	if robot_position.distance_to(robot_destination) < 0.01 and not robot_route.is_empty():
 		robot_destination = robot_route.pop_front()
 	if seat_requested and robot_route.is_empty() and robot_position.distance_to(PILOT_SEAT) < 0.01:
@@ -455,7 +474,14 @@ func draw_interior() -> void:
 	if robot_seated:
 		robot_art.draw(self,seated_origin(),clock,expression(),false,equipment(),true,3)
 	else:
-		robot_art.draw(self,robot_position,clock,expression(),robot_walking,equipment(),false,1 if expression() == "working" else 1 if robot_walking and robot_destination.x > robot_position.x else 3 if robot_walking else 0)
+		var mood := expression()
+		var angle := robot_facing
+		if not robot_walking and mood in ["charging","sleeping"]: angle = 0
+		if not robot_walking and mood == "working" and angle == 0: angle = 1
+		robot_art.draw(self,robot_position,clock,mood,robot_walking,equipment(),false,angle,{},deck_motion())
+
+func deck_motion() -> Dictionary:
+	return {"cycle":fposmod(gait_distance/RobotArt.DECK_CYCLE_DISTANCE,1.0),"weight":gait_weight,"work":work_blend}
 
 func fitted_camera() -> Rect2:
 	if "habitat" in Game.state.expansions or preview_expansion == "habitat":

@@ -110,6 +110,9 @@ func run() -> void:
 	game.finish_session()
 	check(view.expression() == "happy", "completed session starts celebration")
 	view.reaction_left = 0
+	# Finish the walk to the selected room before expecting its work pose.
+	for frame in range(360):
+		view.advance_robot(1.0/60.0)
 	check(view.expression() == "working" and view.manual_task == "maintenance", "celebration ends by returning to the selected maintenance task")
 	scene.show_page("robot")
 	await process_frame

@@ -56,7 +56,10 @@ func run() -> void:
 	var overview_scale: Vector2 = view.view_transform().get_scale()
 	for id in ["cockpit", "engine", "quarters"]:
 		scene.select_room(id)
-		await create_timer(0.9).timeout
+		# Drive the actual gait without relying on the former slide speed.
+		for frame in range(360):
+			view.advance_robot(1.0/60.0)
+		await process_frame
 		check(view.room_bounds(id).has_point(view.robot_position - Vector2(0, 16)), "robot follows into " + id)
 		check(view.camera.has_point(view.robot_position - Vector2(0, 20)) and view.camera.encloses(view.room_bounds(id)), "room and companion fit the wider camera in " + id)
 		check(view.camera == Rect2(-70, -45, 420, 240), "selecting a room does not zoom or crop the ship in " + id)

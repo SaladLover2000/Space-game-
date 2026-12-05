@@ -83,7 +83,7 @@ func run() -> void:
 	view.robot_route.clear()
 	view.manual_hold = 100
 	view.advance_robot(0.1)
-	check(view.robot_position.x > 75,"light strider legs increase actual robot travel distance per tick")
+	check(is_equal_approx(view.robot_position.x-60,view.DECK_WALK_SPEED*0.1*1.2),"light strider legs still increase actual robot travel distance per tick by 20%")
 	game.state.equipped.robot_arms = "robot_arms_loader"
 	game.state.equipped.engine = "engine_hauler"
 	game.state.hull_integrity = 98
