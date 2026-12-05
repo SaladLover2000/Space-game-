@@ -31,6 +31,7 @@ func _draw() -> void:
 	cabin.service.draw_cabin(self,"dock",Rect2(0,0,35,46))
 	cabin.service.draw_cabin(self,"bench",Rect2(36,0,34,46))
 	cabin.draw_decor(self,Rect2(0,0,77,49))
+	cabin.draw_cabin_lights(self,Vector2.ZERO)
 	if "quarters" not in Game.state.owned: cabin.service.draw(self,"spares",Rect2(63,42,13,6))
 	draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
 	if actor_present:

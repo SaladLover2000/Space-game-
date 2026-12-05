@@ -1,13 +1,21 @@
 extends PanelContainer
 signal cancel_requested
+signal quiet_requested
+signal cabin_lights_requested
 var timer: Label
 var reward: Label
 var saving_goal: Label
+var starter_hint: Label
+var restore_lights: Button
+var quiet_button: Button
+var hide_button: Button
+var quiet: bool = false
 var start_button: Button
 var pause_button: Button
 var duration: SpinBox
 var presets: HBoxContainer
 var task: LineEdit
+var options: HBoxContainer
 var task_save: Timer
 var dismissed: bool = false
 var context_hidden: bool = false
@@ -42,7 +50,7 @@ func _ready() -> void:
 	task.placeholder_text = "Write what you are working on to begin"
 	task.text = Game.state.focus_task
 	center.add_child(task)
-	var options := HBoxContainer.new()
+	options = HBoxContainer.new()
 	center.add_child(options)
 	duration = SpinBox.new()
 	duration.min_value = 1
@@ -63,6 +71,9 @@ func _ready() -> void:
 	saving_goal.mouse_filter = Control.MOUSE_FILTER_PASS
 	saving_goal.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	saving_goal.visible = false
+	starter_hint = text(center,"",12)
+	starter_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	starter_hint.modulate = Color("e8cf87")
 	var controls := VBoxContainer.new()
 	row.add_child(controls)
 	start_button = action(controls,"Start focus",func():
@@ -71,7 +82,10 @@ func _ready() -> void:
 	var secondary := HBoxContainer.new()
 	controls.add_child(secondary)
 	action(secondary,"Cancel",func(): cancel_requested.emit())
-	action(secondary,"Hide",func(): dismissed = true; hide())
+	hide_button = action(secondary,"Hide",func(): dismissed = true; hide())
+	quiet_button = action(secondary,"Quiet view",func(): quiet_requested.emit())
+	restore_lights = action(secondary,"Restore cabin lights",func(): cabin_lights_requested.emit())
+	restore_lights.tooltip_text = "Install the starter fuse at no credit cost."
 	task_save = Timer.new()
 	task_save.one_shot = true
 	task_save.wait_time = 0.5
@@ -88,7 +102,7 @@ func _ready() -> void:
 
 func refresh_saving_goal() -> void:
 	var goal := Game.saving_goal_progress()
-	saving_goal.visible = not goal.is_empty()
+	saving_goal.visible = not goal.is_empty() and not quiet
 	if not saving_goal.visible:
 		return
 	var minutes: int = int(duration.value) if Game.active.is_empty() else int(Game.active.minutes)
@@ -114,6 +128,14 @@ func refresh() -> void:
 	if not is_instance_valid(timer): return
 	visible = Game.state.started and not dismissed and not context_hidden
 	var active: bool = not Game.active.is_empty()
+	starter_hint.visible = not active and not Game.state.cabin_lights_restored
+	starter_hint.text = "Starter repair: finish a focus session to unlock the cabin lights." if Game.state.history.is_empty() else "Starter fuse ready. Restore the cabin lights for free, now or later."
+	restore_lights.visible = Game.can_restore_cabin_lights()
+	quiet_button.visible = active
+	quiet_button.text = "Back to ship view" if quiet else "Quiet view"
+	hide_button.visible = not quiet
+	task.visible = not quiet
+	options.visible = not quiet
 	var minutes: int = int(Game.active.minutes) if active else int(duration.value)
 	var seconds: int = ceili(float(Game.active.remaining_ms)/1000.0) if active else minutes*60
 	timer.text = "%02d:%02d" % [seconds/60,seconds%60]
@@ -130,6 +152,11 @@ func refresh() -> void:
 	pause_button.text = "Resume" if active and Game.active.paused else "Pause"
 	duration.editable = not active
 	for button in presets.get_children(): button.disabled = active
+
+func set_quiet(enabled: bool) -> void:
+	quiet = enabled
+	refresh()
+	refresh_saving_goal()
 
 func reveal() -> void:
 	dismissed = false

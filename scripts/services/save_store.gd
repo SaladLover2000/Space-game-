@@ -15,7 +15,7 @@ func valid_snapshot(value: Variant) -> bool:
 	for key in ["robot", "ship", "focus_task"]:
 		if value.has(key) and not value[key] is String:
 			return false
-	for key in ["started", "sound", "calm_lights"]:
+	for key in ["started", "sound", "calm_lights", "cabin_lights_restored"]:
 		if value.has(key) and not value[key] is bool:
 			return false
 	for key in ["owned", "history", "expansions", "research"]:

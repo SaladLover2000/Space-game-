@@ -29,6 +29,11 @@ const Ship3D = preload("res://ui/ship_3d.gd")
 const BridgeView = preload("res://ui/bridge_view.gd")
 const ExpeditionPanel = preload("res://ui/expedition_panel.gd")
 var focus_dock: FocusDock
+var nav: HFlowContainer
+var scroll: ScrollContainer
+var quiet_panel: CenterContainer
+var quiet_task: Label
+var quiet_active := false
 var contact_button: Button
 var station_signature: String = ""
 var contact_elapsed: float = 1.0
@@ -102,23 +107,26 @@ func _ready() -> void:
 	status = label("", 15)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(status)
-	var nav := HFlowContainer.new()
+	nav = HFlowContainer.new()
 	root.add_child(nav)
 	for entry in [["Ship","ship"],["Bridge","bridge"],["3D view","3d"],["Build & research","build"],["Robot","robot"],["Shop","shop"],["Study log","stats"],["Settings","settings"]]:
 		var target: String = entry[1]
 		nav_buttons[target] = button(nav,entry[0],func(): show_page(target))
 	contact_button = button(nav,"Contacts",func(): show_page("stations"))
 	button(nav,"Focus bar",func(): focus_dock.reveal())
-	var scroll := ScrollContainer.new()
+	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(scroll)
 	content = VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_theme_constant_override("separation", 12)
 	scroll.add_child(content)
+	build_quiet_view()
 	focus_dock = FocusDock.new()
 	root.add_child(focus_dock)
 	focus_dock.cancel_requested.connect(confirm_cancel)
+	focus_dock.quiet_requested.connect(func(): set_quiet_view(not quiet_active))
+	focus_dock.cabin_lights_requested.connect(restore_cabin_lights)
 	message = label("", 14)
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message.modulate = Color("e8cf87")
@@ -142,6 +150,57 @@ func _ready() -> void:
 	notice = Game.last_error
 	show_page("ship" if Game.state.started else "menu")
 	get_tree().auto_accept_quit = false
+
+func build_quiet_view() -> void:
+	quiet_panel = CenterContainer.new()
+	quiet_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(quiet_panel)
+	var card := VBoxContainer.new()
+	card.custom_minimum_size.x = 460
+	card.add_theme_constant_override("separation",16)
+	quiet_panel.add_child(card)
+	var heading := label("QUIET VIEW",14)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.modulate = Color("7de1d6")
+	card.add_child(heading)
+	quiet_task = label("",24)
+	quiet_task.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	quiet_task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	quiet_task.custom_minimum_size.x = 460
+	quiet_task.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	card.add_child(quiet_task)
+	var portrait := RobotPortrait.new()
+	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	card.add_child(portrait)
+	var caption := label("Your companion is keeping you company. Nothing needs your attention here.",14)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	card.add_child(caption)
+	quiet_panel.hide()
+
+func set_quiet_view(enabled: bool) -> void:
+	quiet_active = enabled and not Game.active.is_empty()
+	nav.visible = not quiet_active
+	status.visible = not quiet_active
+	scroll.visible = not quiet_active
+	quiet_panel.visible = quiet_active
+	message.visible = not quiet_active and not notice.is_empty()
+	focus_dock.set_quiet(quiet_active)
+	if quiet_active:
+		quiet_task.text = Game.active.get("task","")
+		if is_instance_valid(compact_panel):
+			compact_panel.hide()
+
+func restore_cabin_lights() -> void:
+	if not Game.restore_cabin_lights():
+		return
+	if current_page != "ship":
+		show_page("ship")
+	if is_instance_valid(ship_view):
+		select_room("")
+		ship_view.reaction_left = 3.5
+		ship_view.upgrade_reaction = true
+	notice = "Cabin lights restored. %s looks delighted." % Game.state.robot
+	refresh()
 
 func label(text: String, font_size: int = 18) -> Label:
 	var result := Label.new()
@@ -328,6 +387,7 @@ func update_room_panel() -> void:
 		room_text("A HOME IN ORBIT", 20)
 		room_text("Select a room to inspect its equipment. The whole ship stays in view.")
 		room_text("%d / 3 rooms restored" % Game.state.owned.filter(func(id: String): return id in ["cockpit", "quarters", "engine"]).size())
+		room_text("Cabin lights online." if Game.state.cabin_lights_restored else "Cabin lights offline.",14).modulate = Color("e8cf87")
 		room_text("No rush. Every session leaves a little light behind.")
 		add_door_controls()
 		return
@@ -383,10 +443,12 @@ func purchase_room() -> void:
 	refresh()
 
 func refresh() -> void:
+	if quiet_active and Game.active.is_empty():
+		set_quiet_view(false)
 	status.text = "%s aboard %s   /   %d credits   /   %d research XP   /   Battery %d%%" % [Game.state.robot, Game.state.ship, Game.state.credits, Game.state.xp, Game.state.battery]
 	if Game.state.hull_integrity < 100: status.text += " / Hull %d%%" % Game.state.hull_integrity
 	message.text = notice
-	message.visible = not notice.is_empty()
+	message.visible = not notice.is_empty() and not quiet_active
 	update_room_panel()
 	if is_instance_valid(start_button):
 		var has_session := not Game.active.is_empty()
@@ -440,6 +502,8 @@ func open_compact() -> void:
 
 func on_completed(credits: int, xp: int) -> void:
 	notice = "Session complete. +%d credits, +%d XP. Your companion feels brighter." % [credits, xp]
+	if Game.can_restore_cabin_lights() and focus_dock.context_hidden:
+		notice += " Starter fuse ready in the ship's focus bar."
 	DisplayServer.window_request_attention()
 	if Game.state.sound:
 		sound_player.play()

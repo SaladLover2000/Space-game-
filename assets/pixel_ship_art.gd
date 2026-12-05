@@ -55,10 +55,24 @@ func draw(canvas: CanvasItem, owned: Array, exterior: bool, equipment: Dictionar
 	service.draw_cabin(canvas,"bench",Rect2(132,58,24,46))
 	if "quarters" not in owned: service.draw(canvas,"spares",Rect2(158,97,15,8))
 	draw_decor(canvas,Rect2(99,55,77,49))
+	draw_cabin_lights(canvas,Vector2(99,55))
 	decals.draw(canvas,Rect2(115,110,30,7))
 	if hull_integrity < 100: draw_scuffs(canvas)
 	if status.engine_broken:
 		draw_fault_effects(canvas,time,condition,calm_lights)
+
+func draw_cabin_lights(canvas: CanvasItem, origin: Vector2) -> void:
+	var game: Node = Engine.get_main_loop().root.get_node("Game")
+	var lit: bool = game.state.get("cabin_lights_restored",false)
+	for x in [12.0, 47.0]:
+		var at := origin + Vector2(x,3)
+		if lit:
+			canvas.draw_colored_polygon(PackedVector2Array([at,at+Vector2(12,0),at+Vector2(22,27),at+Vector2(-10,27)]),Color(1.0,0.70,0.30,0.15))
+			canvas.draw_colored_polygon(PackedVector2Array([at+Vector2(2,0),at+Vector2(10,0),at+Vector2(16,19),at+Vector2(-4,19)]),Color(1.0,0.82,0.47,0.12))
+		canvas.draw_rect(Rect2(at+Vector2(-1,-1),Vector2(14,5)),Color("37333b"))
+		canvas.draw_rect(Rect2(at,Vector2(12,2)),Color("ffe3a1" if lit else "646165"))
+		if lit:
+			canvas.draw_rect(Rect2(at+Vector2(2,0),Vector2(8,1)),Color("fff6cf"))
 
 func draw_fault_effects(canvas: CanvasItem, time: float, condition: float, calm_lights: bool = true) -> void:
 	# Animated light exactly over the bitmap's red fault lamp, not a baked animation.
