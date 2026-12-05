@@ -1,0 +1,8 @@
+# Little Orbit: development and QA
+
+Little Orbit is a Windows study game. Real focus sessions restore Pip and a damaged ship, then take them farther into space. The orbital dockyard is one part of that game, not a replacement for the study loop. Follow the existing detailed pixel-art look: cream robot panels, dark machinery, brass details, warm work lights, restrained instrument color. See `docs/PREVIEW-ROADMAP.md`.
+
+- Read `project.godot` first; use its Godot version and the existing test runner. Reproduce bugs in a running game. After a fix, import/parse-check, smoke-test for errors, run the automated suite, visually inspect the changed flow, and update `QA_REPORT.md`. Use 1280×720, 1600×900, and 1920×1080 for layout checks when the environment supports them. State what was not verified; automated geometry checks do not replace watching an animation.
+- Work through `QA_REPORT.md` and `TODO.md` in severity order. Update `PROGRESS_LOG.md` with the change, verification, and source commit. Keep working on reversible tasks while the owner is away; share verified milestones privately.
+- One bug or feature per local commit. Never push or force-push. Keep all writes, scratch data, captures, builds, and test profiles inside this project (under ignored `work/` where appropriate). Never manually edit Godot's generated `.godot/` or `.import` files. Check references before renaming or deleting scenes, resources, or exports.
+- For judgment calls about art direction, core mechanics, or deleting content, take the safer path, add the question to `QUESTIONS_FOR_OWNER.md`, and work on something else. Avoid new systems or activities that compete with studying.
