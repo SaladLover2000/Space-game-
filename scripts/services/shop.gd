@@ -6,6 +6,43 @@ var game: Node
 func _init(owner_game: Node) -> void:
 	game = owner_game
 
+func saving_goal_item(id: String) -> Dictionary:
+	if id.is_empty() or id in game.state.owned:
+		return {}
+	var item := part_by_id(id)
+	if item.is_empty():
+		item = catalog_item(game.balance.get("repairs", []), id)
+	if item.is_empty() or int(item.get("price", 0)) <= 0:
+		return {}
+	return item
+
+func set_saving_goal(id: String) -> bool:
+	if not id.is_empty() and saving_goal_item(id).is_empty():
+		return false
+	if game.state.get("saving_goal", "") == id:
+		return true
+	var before: Dictionary = game.state.duplicate(true)
+	game.state.saving_goal = id
+	return game.commit_or_rollback(before)
+
+func saving_goal_progress() -> Dictionary:
+	var id: String = game.state.get("saving_goal", "")
+	var item := saving_goal_item(id)
+	if item.is_empty():
+		return {}
+	var lock := ""
+	if item.has("slot"):
+		lock = part_lock(item)
+	elif game.state.xp < item.xp:
+		lock = "Requires %d research XP." % item.xp
+	var price := int(item.price)
+	var credits := int(game.state.credits)
+	return {"name": item.name, "price": price, "saved": mini(credits, price), "remaining": maxi(0, price-credits), "lock": lock}
+
+func clear_purchased_goal(id: String) -> void:
+	if game.state.get("saving_goal", "") == id:
+		game.state.saving_goal = ""
+
 func purchase(id: String) -> String:
 	for item in game.balance.repairs:
 		if item.id != id:
@@ -19,6 +56,7 @@ func purchase(id: String) -> String:
 		var before: Dictionary = game.state.duplicate(true)
 		game.state.credits -= int(item.price)
 		game.state.owned.append(id)
+		clear_purchased_goal(id)
 		if id == "engine":
 			game.state.engine_condition = 100
 		if not game.commit_or_rollback(before): return game.last_error
@@ -56,6 +94,7 @@ func buy_part(id: String) -> Dictionary:
 	var before: Dictionary = game.state.duplicate(true)
 	game.state.credits -= int(item.price)
 	game.state.owned.append(id)
+	clear_purchased_goal(id)
 	if item.slot.begins_with("robot_") and item.slot != "robot_paint":
 		game.state.robot_condition = mini(100,int(game.state.robot_condition)+5)
 		game.state.robot_part_condition[id] = 100
@@ -96,6 +135,7 @@ func service_engine(full: bool = false) -> Dictionary:
 	game.state.engine_condition = 100 if full else mini(100, int(game.state.engine_condition) + int(game.balance.engine_patch_points))
 	if full and "engine" not in game.state.owned:
 		game.state.owned.append("engine")
+		clear_purchased_goal("engine")
 	if not game.commit_or_rollback(before):
 		return {"ok": false, "message": game.last_error}
 	game.repaired.emit("engine")

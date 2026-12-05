@@ -46,7 +46,7 @@ More details: GROWING-STARSHIP.md, UI-REFERENCES.md, MODULAR-ROBOT.md, PIXEL-ART
 
 ## Later work
 
-Unrestricted ship building, collectible discoveries, a solar-system editor, combat, online features, wishlist/achievements and a packaged Windows executable remain future work. The current game is run through Godot. Exporting requires matching Godot export templates.
+Unrestricted ship building, collectible discoveries, a solar-system editor, combat, online features, achievements and a packaged Windows executable remain future work. The current game is run through Godot. Exporting requires matching Godot export templates.
 
 The perspective viewer now shares the side view's drifting space renderer and saved repair state. Unrepaired parts show the damaged angle atlas; purchased repairs restore their regions. See DIORAMA-SPACE-DAMAGE.md for the artwork, source prompt and review limits.
 
@@ -62,3 +62,7 @@ Latest component workshop update: warm white base armor with no low-battery pain
 
 Latest visual rebuild: authored cream-white robot armor and panel-based paint; articulated tool/typing poses; large seated bridge pilot and damaged bridge state; detailed blocking doors and chain hoist; actual fin replacement with wingless hulls; full-hull paint; pixel-scale matte 3D materials; obsolete Drift tab removed. Strict background runner passed editor import and 392 assertions across 17 suites without script errors. See VISUAL-REBUILD.md, visual-rebuild-check-results.json and previews/. Software previews use actual game data; no visible game window was opened.
 
+
+### Saving goal
+
+In Shop or Robot, use **Set as saving goal** on an unowned paid part or a repair. Focus shows your current credits against the goal and what you would have if you complete the selected session. Use **Clear saving goal** in the workshop, or pick a different item to switch goals. Saving goals persist without changing the save version. Setting one neither reserves credits nor bypasses a prerequisite. A successful purchase of the selected item clears it.

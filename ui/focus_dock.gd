@@ -2,6 +2,7 @@ extends PanelContainer
 signal cancel_requested
 var timer: Label
 var reward: Label
+var saving_goal: Label
 var start_button: Button
 var pause_button: Button
 var duration: SpinBox
@@ -57,6 +58,11 @@ func _ready() -> void:
 	reward = text(options,"",12)
 	reward.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	reward.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	saving_goal = text(center,"",12)
+	saving_goal.modulate = Color("e8cf87")
+	saving_goal.mouse_filter = Control.MOUSE_FILTER_PASS
+	saving_goal.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	saving_goal.visible = false
 	var controls := VBoxContainer.new()
 	row.add_child(controls)
 	start_button = action(controls,"Start focus",func():
@@ -74,9 +80,28 @@ func _ready() -> void:
 	task.text_changed.connect(func(_value): task_save.start(); refresh())
 	task.text_submitted.connect(func(_value): flush_task())
 	task.focus_exited.connect(flush_task)
-	duration.value_changed.connect(func(_value): refresh())
+	duration.value_changed.connect(func(_value): refresh(); refresh_saving_goal())
 	Game.changed.connect(refresh)
+	Game.changed.connect(refresh_saving_goal)
 	refresh()
+	refresh_saving_goal()
+
+func refresh_saving_goal() -> void:
+	var goal := Game.saving_goal_progress()
+	saving_goal.visible = not goal.is_empty()
+	if not saving_goal.visible:
+		return
+	var minutes: int = int(duration.value) if Game.active.is_empty() else int(Game.active.minutes)
+	var earned := minutes*int(Game.balance.credits_per_minute)
+	var progress := "%d/%d credits" % [goal.saved, goal.price]
+	var note := "Credits ready" if goal.lock.is_empty() else "Prerequisite still needed"
+	if goal.remaining > 0:
+		var projected := mini(int(goal.price),int(goal.saved)+earned)
+		note = "%d/%d after focus" % [projected,goal.price]
+	saving_goal.text = "%s: %s | %s" % [goal.name,progress,note]
+	saving_goal.tooltip_text = saving_goal.text
+	if not goal.lock.is_empty():
+		saving_goal.tooltip_text += "\n" + goal.lock
 
 func flush_task() -> bool:
 	if not is_instance_valid(task): return false

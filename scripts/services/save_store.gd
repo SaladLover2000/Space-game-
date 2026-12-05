@@ -75,6 +75,8 @@ func load_progress() -> void:
 			game.last_error = "Save was unreadable; checking the backup."
 			continue
 		game.state.merge(parsed, true)
+		if not game.state.saving_goal is String or game.saving_goal_item(game.state.saving_goal).is_empty():
+			game.state.saving_goal = ""
 		if not game.safe_decal_path(game.state.custom_decal):
 			game.state.custom_decal = ""
 			if game.state.graffiti == "custom": game.state.graffiti = "none"

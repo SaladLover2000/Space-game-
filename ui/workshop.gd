@@ -31,6 +31,9 @@ var selected_slot: String = "engine"
 var preview_id: String = ""
 var action_buttons: Dictionary = {}
 var preview_buttons: Dictionary = {}
+var goal_buttons: Dictionary = {}
+var goal_summary: Label
+var goal_clear: Button
 var category_buttons: Dictionary = {}
 var repair_note: Label
 var category_picker: OptionButton
@@ -171,6 +174,8 @@ func _ready() -> void:
 		feedback.text = Game.mount_sensor(["fore","dorsal","aft"][sensor_mount_picker.selected],id).message
 		ship_view.queue_redraw())
 	button(sensor_panel,"Clear this hardpoint",func(): Game.unmount_sensor(["fore","dorsal","aft"][sensor_mount_picker.selected]); ship_view.queue_redraw())
+	goal_summary = text(sidebar,"",14)
+	goal_clear = button(sidebar,"Clear saving goal",func(): Game.set_saving_goal(""))
 	cards = GridContainer.new()
 	cards.columns = 1
 	cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -278,6 +283,12 @@ func refresh() -> void:
 		child.queue_free()
 	action_buttons.clear()
 	preview_buttons.clear()
+	goal_buttons.clear()
+	var tracked := Game.saving_goal_progress()
+	goal_summary.visible = not tracked.is_empty()
+	goal_clear.visible = goal_summary.visible
+	if goal_summary.visible:
+		goal_summary.text = "Saving for %s: %d / %d credits" % [tracked.name, tracked.saved, tracked.price]
 	if selected_slot == "repairs":
 		build_repairs()
 	else:
@@ -337,6 +348,7 @@ func build_card(item: Dictionary) -> void:
 	var action := button(controls, "Equipped" if equipped else verb + " free" if owned else "Buy & " + verb.to_lower() + "  /  %d" % item.price, func(): buy_part(id))
 	action.disabled = equipped or (not owned and not lock.is_empty()) or (item.slot.begins_with("robot_") and not robot_preview.service_ready())
 	action_buttons[id] = action
+	add_goal_button(body, id)
 
 func build_repairs() -> void:
 	for item in Game.balance.repairs:
@@ -352,6 +364,18 @@ func build_repairs() -> void:
 		var action := button(body, "Restored" if id in Game.state.owned else "Restore  /  %d credits" % item.price, func(): feedback.text = Game.purchase(id); refresh())
 		action.disabled = id in Game.state.owned
 		action_buttons[id] = action
+		add_goal_button(body, id)
+
+func add_goal_button(parent: Node, id: String) -> void:
+	if Game.saving_goal_item(id).is_empty():
+		return
+	var tracked: bool = Game.state.saving_goal == id
+	goal_buttons[id] = button(parent, "Clear saving goal" if tracked else "Set as saving goal", func():
+		if Game.set_saving_goal("" if tracked else id):
+			feedback.text = "Saving goal cleared." if tracked else "Saving goal set. Track it in Focus."
+		else:
+			feedback.text = Game.last_error
+	)
 
 func toggle_rack() -> void:
 	if robot_preview.service_state == "free": robot_preview.request_rack()
