@@ -1,0 +1,5 @@
+# Progress log
+
+- 2026-12-04 ET: Added a reproducible standalone preview, preserving the normal project save. Built Windows x64 and Linux packages; booted the Linux export and the Windows resource pack on Linux. Build sources: `2c54b20`, `811b73e`, `fb1835f`.
+- 2026-12-04 ET: Fixed Pip's bridge hand targets and seated joints/occlusion, preserving the authored backplates and character sprites. Visually checked typing, resting and diagnostics. Source: `811b73e`.
+- 2026-12-04 ET: Fixed the dockyard's squeezed Optics label, duplicate category heading and clipped control rows. Rendered at 1280×720, 1600×900 and 1920×1080. Source: `6b1ef0e`.

@@ -1,0 +1,26 @@
+# Little Orbit QA report
+
+**Preview source:** `fb1835f` (includes bridge animation `811b73e` and dockyard layout `6b1ef0e`).  
+**Engine:** Godot 4.4.1 stable. The Windows x64 export uses the matching official release template and an embedded resource pack.  
+**Scope:** A rendered Linux cloud session and isolated saves; no Windows host or physical controller verification.
+
+| ID | Steps to reproduce | Expected | Actual | Severity | Status |
+| --- | --- | --- | --- | --- | --- |
+| BR-01 | Open Bridge → Work on navigation; watch multiple taps, then switch to Watch the stars | Hands follow the visible controls, arms stay attached, elbows stay tucked, body sits in the chair, and resting hands release the keys | Reproduced the original floating-looking hands in the rendered baseline; reviewed the changed bridge in motion. New pose checks sampled 32 animation frames each for stock, Explorer, and Loader builds. The existing cream/brass sprites and bridge art remain in use. | Major | Fixed |
+| BR-02 | Open Bridge → Run diagnostics | Pip should visually read as checking the equipment | Rendered and inspected the separate standing pose. It does not yet use the same prop-contact rig as typing. | Polish | Follow-up |
+| UI-01 | Open Robot at 1280×720, 1600×900, 1920×1080 | Optics is one line, repair controls and sidebar fit, bottom view/upgrade controls are reachable | Captured real rendered frames at all three window sizes. Optics stayed on one line, the duplicate category label was removed, there was no horizontal sidebar overflow, and the bottom button row fit. The parts list remains vertically scrollable. | Major | Fixed |
+| UI-02 | Read the build dimensions in the Robot sidebar | Height and width fit on one readable line | No clipped text, but the longer dimensions line still wraps under this font at all three sizes. | Polish | Follow-up |
+| PKG-01 | Launch the standalone preview without the source project open | Boot without an editor; preview saves remain separate | Ran the exported Linux executable to the menu, completed naming setup and verified the save under Little Orbit Preview. The embedded Windows resource pack also booted headlessly using the Linux engine. | Major | Passed on cloud; Windows launch pending |
+| SOAK-01 | Run a seeded 10-minute interaction loop, sampling node counts | No script/runtime failures or unbounded node growth | Not run in this pass. | Minor | Pending |
+
+The headless import/parse check and **634 assertions across 24 suites** passed on the preview source. The virtual display printed its VSync driver warning. No claim is made about native Windows graphics, SmartScreen, controller hardware, or fullscreen behavior. Condition, part purchases, upgrade installation, the hoist, and save handling have existing automated coverage; this was not a full manual play-through of every dockyard button.
+
+## Reproduce the render checks
+
+Run with an actual window under Godot 4.4.1 (not headless), using an isolated application-data profile:
+
+```
+godot --path . --windowed --resolution 1280x720 --script res://tools/visual_qa.gd
+```
+
+The script switches between the three desktop window sizes and saves rendered dockyard and bridge frames under `work/capture`. The display must be large enough to support 1920×1080. Run `tests/run_checks.py` for the separate import and automated checks.
