@@ -1,7 +1,7 @@
 # Little Orbit QA report
 
-**Preview source:** `fb1835f` (includes bridge animation `811b73e` and dockyard layout `6b1ef0e`).  
-**Engine:** Godot 4.4.1 stable. The Windows x64 export uses the matching official release template and an embedded resource pack.  
+**Preview source:** `fb1835f` (includes bridge animation `811b73e` and dockyard layout `6b1ef0e`).
+**Engine:** Godot 4.4.1 stable. The Windows x64 export uses the matching official release template and an embedded resource pack.
 **Scope:** A rendered Linux cloud session and isolated saves; no Windows host or physical controller verification.
 
 | ID | Steps to reproduce | Expected | Actual | Severity | Status |
@@ -10,7 +10,7 @@
 | BR-02 | Open Bridge → Run diagnostics | Pip should visually read as checking the equipment | Rendered and inspected the separate standing pose. It does not yet use the same prop-contact rig as typing. | Polish | Follow-up |
 | UI-01 | Open Robot at 1280×720, 1600×900, 1920×1080 | Optics is one line, repair controls and sidebar fit, bottom view/upgrade controls are reachable | Captured real rendered frames at all three window sizes. Optics stayed on one line, the duplicate category label was removed, there was no horizontal sidebar overflow, and the bottom button row fit. The parts list remains vertically scrollable. | Major | Fixed |
 | UI-02 | Read the build dimensions in the Robot sidebar | Height and width fit on one readable line | No clipped text, but the longer dimensions line still wraps under this font at all three sizes. | Polish | Follow-up |
-| PKG-01 | Launch the standalone preview without the source project open | Boot without an editor; preview saves remain separate | Ran the exported Linux executable to the menu, completed naming setup and verified the save under Little Orbit Preview. The embedded Windows resource pack also booted headlessly using the Linux engine. | Major | Passed on cloud; Windows launch pending |
+| PKG-01 | Launch the standalone preview without the source project open | Boot without an editor; preview saves remain separate | Ran the exported Linux executable to the menu, completed naming setup, switched to the bridge during an uninterrupted one-minute session, verified exactly one payout, and restored the cabin lights without spending credits. The preview used its own save directory. The embedded Windows resource pack also booted headlessly using the Linux engine. | Major | Passed on cloud; Windows launch pending |
 | SOAK-01 | Run a seeded 10-minute interaction loop, sampling node counts | No script/runtime failures or unbounded node growth | Not run in this pass. | Minor | Pending |
 
 The headless import/parse check and **634 assertions across 24 suites** passed on the preview source. The virtual display printed its VSync driver warning. No claim is made about native Windows graphics, SmartScreen, controller hardware, or fullscreen behavior. Condition, part purchases, upgrade installation, the hoist, and save handling have existing automated coverage; this was not a full manual play-through of every dockyard button.
