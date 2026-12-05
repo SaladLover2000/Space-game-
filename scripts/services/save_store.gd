@@ -68,10 +68,18 @@ func load_progress() -> void:
 	game.state = game.defaults()
 	game.active = {}
 	game.completion_retry_at = 0
+	var candidates: Array[Dictionary] = []
+	if game.browser_focus.available():
+		candidates.append({"text":game.browser_focus.stored_save(false),"backup":false})
+		candidates.append({"text":game.browser_focus.stored_save(true),"backup":true})
+	# Import a pre-journal browser profile once, or use the native save normally.
 	for path in [game.save_path, game.save_path + ".bak"]:
-		if not FileAccess.file_exists(path):
+		if FileAccess.file_exists(path):
+			candidates.append({"text":FileAccess.get_file_as_string(path),"backup":path.ends_with(".bak")})
+	for candidate in candidates:
+		if candidate.text.is_empty():
 			continue
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		var parsed: Variant = JSON.parse_string(candidate.text)
 		if not game.valid_snapshot(parsed):
 			game.last_error = "Save was unreadable; checking the backup."
 			continue
@@ -109,16 +117,26 @@ func load_progress() -> void:
 			if mins >= 1 and mins <= 240 and saved.remaining_ms >= 0 and saved.remaining_ms <= mins * 60000:
 				game.active = saved.duplicate(true)
 				game.active.paused = true
-		if path.ends_with(".bak"):
+		if candidate.backup:
 			game.last_error = "Recovered your progress from the backup."
 		return
 
 func save_progress() -> bool:
 	var snapshot: Dictionary = preload("res://scripts/save_data.gd").snapshot(game.state,game.active)
+	var payload := JSON.stringify(snapshot)
+	if game.browser_focus.available():
+		var previous: String = game.browser_focus.stored_save(false)
+		if not game.valid_snapshot(JSON.parse_string(previous)):
+			previous = game.browser_focus.stored_save(true)
+		if not game.valid_snapshot(JSON.parse_string(previous)):
+			previous = ""
+		if not game.browser_focus.write_save(payload,previous):
+			return game.fail_save()
+		return saved_successfully()
 	var file := FileAccess.open(game.save_path + ".tmp", FileAccess.WRITE)
 	if file == null:
 		return game.fail_save()
-	file.store_string(JSON.stringify(snapshot))
+	file.store_string(payload)
 	file.flush()
 	var write_error := file.get_error()
 	file.close()
@@ -132,6 +150,9 @@ func save_progress() -> bool:
 				return game.fail_save()
 	if DirAccess.rename_absolute(game.save_path + ".tmp", game.save_path) != OK:
 		return game.fail_save()
+	return saved_successfully()
+
+func saved_successfully() -> bool:
 	if not game.last_error.is_empty():
 		var previous_error: String = game.last_error
 		game.last_error = ""
@@ -150,6 +171,9 @@ func safe_decal_path(path: String) -> bool:
 func cleanup_decals() -> void:
 	# Both the current snapshot and recovery backup own their referenced artwork.
 	var retained: Array = [game.state.custom_decal]
+	if game.browser_focus.available():
+		var previous: Variant = JSON.parse_string(game.browser_focus.stored_save(true))
+		if previous is Dictionary: retained.append(previous.get("custom_decal",""))
 	if FileAccess.file_exists(game.save_path+".bak"):
 		var backup: Variant = JSON.parse_string(FileAccess.get_file_as_string(game.save_path+".bak"))
 		if backup is Dictionary: retained.append(backup.get("custom_decal",""))

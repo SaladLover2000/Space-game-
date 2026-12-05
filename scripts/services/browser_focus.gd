@@ -5,13 +5,23 @@ var host: JavaScriptObject
 var pulse_callback: JavaScriptObject
 var last_checkpoint: int
 
-func install(owner: Node) -> void:
-	if not OS.has_feature("web"):
+func bind(owner: Node) -> void:
+	if OS.has_feature("web"):
+		host = JavaScriptBridge.get_interface("LittleOrbitWeb")
+		game = owner
+
+func available() -> bool:
+	return host != null
+
+func stored_save(previous: bool) -> String:
+	return str(host.readSave(previous)) if available() else ""
+
+func write_save(snapshot: String, previous: String) -> bool:
+	return bool(host.writeSave(snapshot,previous)) if available() else false
+
+func install() -> void:
+	if not available():
 		return
-	host = JavaScriptBridge.get_interface("LittleOrbitWeb")
-	if host == null:
-		return
-	game = owner
 	last_checkpoint = Time.get_ticks_msec()
 	pulse_callback = JavaScriptBridge.create_callback(pulse)
 	game.changed.connect(publish)

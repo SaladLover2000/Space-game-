@@ -60,9 +60,10 @@ func _ready() -> void:
 	expansion_catalog = loaded.expansions
 	research_catalog = loaded.research
 	for item in parts: parts_index[item.id] = item
+	browser_focus.bind(self)
 	load_progress()
 	last_tick = Time.get_ticks_msec()
-	browser_focus.install(self)
+	browser_focus.install()
 
 func _process(delta: float) -> void:
 	advance_flight(delta)

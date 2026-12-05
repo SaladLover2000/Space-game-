@@ -10,6 +10,30 @@
   let titleEndsAt = 0;
   let lastRemaining = 0;
   let finished = false;
+  const saveKey = "little-orbit:state:v1";
+  function readSave(backup) {
+    try {
+      const entry = JSON.parse(localStorage.getItem(saveKey) || "{}");
+      return (backup ? entry.backup : entry.current) || "";
+    } catch {
+      return "";
+    }
+  }
+  function writeSave(current, backup) {
+    // One synchronous write holds both snapshots, so a reload cannot
+    // outrun IndexedDB's delayed virtual-file flush.
+    try {
+      localStorage.setItem(saveKey, JSON.stringify({current, backup}));
+      return true;
+    } catch {
+      try {
+        localStorage.setItem(saveKey, JSON.stringify({current}));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+  }
 
   function format(ms) {
     const seconds = Math.ceil(Math.max(0, ms) / 1000);
@@ -26,6 +50,7 @@
     syncTitle();
   }
   window.LittleOrbitWeb = Object.freeze({
+    readSave, writeSave,
     install(callback) { timerCallback = callback; },
     update(remaining, state) {
       if (state !== "ready") finished = false;
@@ -79,7 +104,7 @@
     const watchdog = new Promise((_, reject) => {
       timeout = setTimeout(() => reject(new Error("The game took too long to load. Refresh to try again.")), 120000);
     });
-    var pack;
+    let pack;
     try { [, pack] = await Promise.race([initialization, initialError, watchdog]); }
     finally { clearTimeout(timeout); }
     await engine.preloadFile(pack, "game.pck");
