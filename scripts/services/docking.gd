@@ -12,6 +12,13 @@ var game: Node
 func _init(owner_game: Node) -> void:
 	game = owner_game
 
+func port_name(port_id: String) -> String:
+	for index in range(STATION_NAMES.size()):
+		if port_id == "station_%d" % index: return STATION_NAMES[index]
+	for index in range(PLANET_NAMES.size()):
+		if port_id == "planet_%d" % index: return PLANET_NAMES[index]
+	return "an unlisted port"
+
 func station_contact() -> Dictionary:
 	var phase := fposmod(game.state.cruise_seconds,STATION_PERIOD)
 	var sensor_range := SENSOR_CONTACT_PHASE if game.has_docking_sensor() else BASE_CONTACT_PHASE
@@ -48,7 +55,7 @@ func dock_station() -> Dictionary:
 	game.state.docked_station = game.station_contact().id
 	game.state.station_visits += 1
 	if not game.commit_or_rollback(before): return {"ok":false,"message":game.last_error}
-	return {"ok":true,"message":"Docking complete. Focus time continues."}
+	return {"ok":true,"message":"Docking complete." if game.active.is_empty() else "Docking complete. Your focus session continues."}
 
 func undock_station() -> bool:
 	var before: Dictionary = game.state.duplicate(true)

@@ -8,9 +8,9 @@ func build() -> void:
 	host.paragraph("PASSING STATIONS / Ship level %d" % Game.ship_level())
 	var contact: Dictionary = Game.station_contact()
 	var planet: Dictionary = Game.planet_contact()
-	if not planet.is_empty():
+	if Game.state.docked_station.is_empty() and not planet.is_empty():
 		host.button(host.content,planet.name+" / Planetary port / %d credits / Level %d" % [planet.price,planet.level],func(): host.show_page("planet"))
-	host.paragraph("Docked at "+Game.state.docked_station if not Game.state.docked_station.is_empty() else "No station in range yet." if contact.is_empty() else contact.name+" / Docking %d credits / Level %d" % [contact.price,contact.level])
+	host.paragraph("Docked at "+Game.docked_port_name() if not Game.state.docked_station.is_empty() else "No station in range yet." if contact.is_empty() else contact.name+" / Docking %d credits / Level %d" % [contact.price,contact.level])
 	if Game.state.docked_station.is_empty():
 		host.content.add_child(host.label("DOCKING CHECKLIST", 17))
 		for requirement in Game.docking_readiness():

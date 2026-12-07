@@ -15,6 +15,13 @@ func action(scene: Control, caption: String) -> Button:
 			return child
 	return null
 
+func visible_copy(node: Node, line: String) -> bool:
+	if node is Label and node.text == line and node.is_visible_in_tree():
+		return true
+	for child in node.get_children():
+		if visible_copy(child,line): return true
+	return false
+
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -89,8 +96,20 @@ func run() -> void:
 	check(page.checklist[3].text.begins_with("Ready:") and page.checklist[4].text.begins_with("Ready:") and not page.request_button.disabled and game.docking_lock().is_empty(),"request unlocks only when all docking rules pass")
 	page.request_button.pressed.emit()
 	check(not game.state.docked_station.is_empty() and game.state.credits == 0 and scene.active_page.checklist.is_empty(),"docking charges once and replaces the checklist with station services")
+	check(visible_copy(scene,"Docked at Wayfarer Exchange"),"arrival shows the station name rather than its internal identifier")
+	check(not game.dock_station().ok and game.state.credits == 0,"a repeated docking request cannot charge again")
 	game.load_progress()
-	check(not game.state.docked_station.is_empty() and game.state.credits == 0,"docking and its fee survive a reload")
+	check(game.state.docked_station == "station_0" and game.state.credits == 0,"docking and its fee survive a reload")
+	game.state.cruise_seconds = 430.0
+	scene.show_page("stations")
+	check(visible_copy(scene,"Docked at Wayfarer Exchange"),"the named saved port is independent of the next station contact")
+	game.state.docked_station = "planet_2"
+	scene.show_page("stations")
+	check(visible_copy(scene,"Docked at Amethyst Moon"),"the same arrival screen names a planetary port")
+	game.state.docked_station = "station_99"
+	scene.show_page("stations")
+	check(visible_copy(scene,"Docked at an unlisted port"),"an unfamiliar save identifier still allows a readable port screen")
+	check(game.undock_station() and game.state.docked_station.is_empty(),"the saved port state can be cleared without another fee")
 	scene.queue_free()
 	await process_frame
 	for suffix in ["", ".bak", ".tmp"]:
