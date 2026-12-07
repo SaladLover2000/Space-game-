@@ -74,3 +74,12 @@ The final Chrome build opened the interrupted test session paused, resumed it, a
 | WEB-05 | Focus while docked; reload while running; resume, use Quiet View, finish, restore cabin lights and immediately reload | A live one-minute session resumed from the paused checkpoint, awarded two credits once (0 to 2), and kept the status, balance, and lights after reload. |
 
 Source: `5628d64`. Godot 4.4.1 import and 26 headless suites passed (676 assertions). Visually checked in a rendered 1363 × 936 cloud Chrome viewport, not on Windows, native desktop window sizes, or a physical controller. The station navigation button still advertises the live contact fee while already docked; keep this separate from the arrival identity fix.
+
+### Docked navigation
+
+| ID | Scenario | Result |
+| --- | --- | --- |
+| DOCK-05 | Approach Wayfarer Exchange, dock, hover the top navigation, reload, and undock | The fee quote becomes **Docked**; the hover tooltip names the current port. One 350-credit charge survived reload. Undocking restored the live contact quote. |
+| WEB-06 | Resume a one-minute focus checkpoint, dock while it is running, then restore lights and immediately reload | The countdown continued through docking. Saw one payment (0 → 2 credits, +1 XP). The balance, port, and free cabin-light repair persisted on reload. |
+
+Source: `715779b`. Two assertions reproduced the missing docked navigation before the fix. Godot 4.4.1 import and 26 suites passed (679 assertions). Visually checked the compiled build at 1363 × 936 in cloud Chrome with a synthetic save. Native Xvfb could not open its local socket; native layout sizes, Windows, and controller hardware were not verified.

@@ -44,4 +44,4 @@ After Echo Beacon, Passing Stations lists what is ready and what still needs wor
 
 Keep the game tab open to study. The tab title shows focus progress; Chrome may defer repainting or audio when it suspends tabs. Closing a tab ends that running instance, and a pending focus timer reopens paused from its last checkpoint. Browser saves are tied to the current profile and site, separate from desktop saves. Re-test a completed session and an immediate reload after installing a repair before each browser release.
 
-The docked screen resolves the saved port name rather than the current sensor contact. Next station UI polish: make the persistent nav button show the current docked state instead of a new approach quote.
+The docked screen resolves the saved port name rather than the current sensor contact. The top navigation shows Docked until departure, with the current port in its tooltip. Next QA priority: play from first launch through the cabin-light repair without instructions, then check for any obstacles to starting a second focus session.
