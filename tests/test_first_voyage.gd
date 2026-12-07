@@ -96,6 +96,8 @@ func run() -> void:
 	check(page.checklist[3].text.begins_with("Ready:") and page.checklist[4].text.begins_with("Ready:") and not page.request_button.disabled and game.docking_lock().is_empty(),"request unlocks only when all docking rules pass")
 	page.request_button.pressed.emit()
 	check(not game.state.docked_station.is_empty() and game.state.credits == 0 and scene.active_page.checklist.is_empty(),"docking charges once and replaces the checklist with station services")
+	scene.refresh_contacts()
+	check(scene.contact_button.text == "Docked" and scene.contact_button.tooltip_text == "Wayfarer Exchange","the persistent nav shows the docked state instead of a new approach price")
 	check(visible_copy(scene,"Docked at Wayfarer Exchange"),"arrival shows the station name rather than its internal identifier")
 	check(not game.dock_station().ok and game.state.credits == 0,"a repeated docking request cannot charge again")
 	game.load_progress()
@@ -106,10 +108,14 @@ func run() -> void:
 	game.state.docked_station = "planet_2"
 	scene.show_page("stations")
 	check(visible_copy(scene,"Docked at Amethyst Moon"),"the same arrival screen names a planetary port")
+	scene.refresh_contacts()
+	check(scene.contact_button.text == "Docked" and scene.contact_button.tooltip_text == "Amethyst Moon","the docked tooltip updates even when the nav caption stays the same")
 	game.state.docked_station = "station_99"
 	scene.show_page("stations")
 	check(visible_copy(scene,"Docked at an unlisted port"),"an unfamiliar save identifier still allows a readable port screen")
 	check(game.undock_station() and game.state.docked_station.is_empty(),"the saved port state can be cleared without another fee")
+	scene.refresh_contacts()
+	check(scene.contact_button.text != "Docked" and scene.contact_button.tooltip_text.is_empty(),"departing restores the live contact label and clears the docked tooltip")
 	scene.queue_free()
 	await process_frame
 	for suffix in ["", ".bak", ".tmp"]:

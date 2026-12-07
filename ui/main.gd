@@ -636,9 +636,16 @@ func refresh_contacts() -> void:
 	var planet: Dictionary = Game.planet_contact()
 	var nearest: Dictionary = contact if not contact.is_empty() else planet
 	var text := "Contacts / none in range" if nearest.is_empty() else "%s / %d cr / level %d" % [nearest.name,nearest.price,nearest.level]
-	if is_instance_valid(contact_button) and text != contact_label:
-		contact_button.text = text
-		contact_label = text
+	var port_name := ""
+	if not Game.state.docked_station.is_empty():
+		text = "Docked"
+		port_name = Game.docked_port_name()
+	if is_instance_valid(contact_button):
+		if text != contact_label:
+			contact_button.text = text
+			contact_label = text
+		if contact_button.tooltip_text != port_name:
+			contact_button.tooltip_text = port_name
 	if current_page == "stations":
 		var signature: String = str(contact.get("id",""))+str(planet.get("id",""))+Game.state.docked_station
 		if signature != station_signature:
