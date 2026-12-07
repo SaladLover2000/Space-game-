@@ -25,8 +25,10 @@ func build() -> void:
 		host.button(host.content,"Visit engine services",func(): host.show_page("engine_bay"))
 		host.button(host.content,"Undock and continue",host.depart_station)
 	host.button(host.content,"Return to ship",host.return_to_ship)
-	var station := preload("res://ui/station_view.gd").new()
-	host.content.add_child(station)
+	var artwork := MarginContainer.new()
+	artwork.clip_contents = true
+	host.content.add_child(artwork)
+	artwork.add_child(preload("res://ui/station_view.gd").new())
 
 func refresh_state() -> void:
 	if not is_instance_valid(request_button): return
