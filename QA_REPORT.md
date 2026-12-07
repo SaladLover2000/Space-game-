@@ -64,3 +64,13 @@ The Godot 4.4.1 import and all 26 suites passed across the full run and the fina
 Godot 4.4.1 import, launch smoke, and all 26 automated suites passed (670 assertions). Native Linux rendering could not start because the virtual display could not open its X11 socket. The rendered check was in cloud Chrome, not the three native window sizes, the owner's Windows machine, or a physical controller.
 
 The final Chrome build opened the interrupted test session paused, resumed it, and awarded exactly two credits (50 → 52). The checklist reflected the new balance. Restoring cabin lights and immediately reloading preserved both the repair and the 52-credit balance. No game-origin console errors were observed. The private site release uses the same compiled files as the checked preview.
+
+### Named port arrival
+
+| ID | Scenario | Result |
+| --- | --- | --- |
+| DOCK-03 | Dock at Wayfarer Exchange; reload and reopen Passing Stations | The arrival shows the station name, not its saved identifier. One docking fee reduced the test balance from 350 to 0. The port and fee persisted; no second fee was charged. |
+| DOCK-04 | Resolve stored station and planetary port names | Reproduced four failing assertions before the fix. The new checks cover a different live contact after reload, Amethyst Moon, an unfamiliar saved port, and departure. |
+| WEB-05 | Focus while docked; reload while running; resume, use Quiet View, finish, restore cabin lights and immediately reload | A live one-minute session resumed from the paused checkpoint, awarded two credits once (0 to 2), and kept the status, balance, and lights after reload. |
+
+Source: `5628d64`. Godot 4.4.1 import and 26 headless suites passed (676 assertions). Visually checked in a rendered 1363 × 936 cloud Chrome viewport, not on Windows, native desktop window sizes, or a physical controller. The station navigation button still advertises the live contact fee while already docked; keep this separate from the arrival identity fix.

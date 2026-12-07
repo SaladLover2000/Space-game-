@@ -43,3 +43,5 @@ This packages the existing Godot game as a static site, using compressed engine 
 After Echo Beacon, Passing Stations lists what is ready and what still needs work before docking. Keep the fee and requirements in the existing balance data; do not move station preparation into the focus timer.
 
 Keep the game tab open to study. The tab title shows focus progress; Chrome may defer repainting or audio when it suspends tabs. Closing a tab ends that running instance, and a pending focus timer reopens paused from its last checkpoint. Browser saves are tied to the current profile and site, separate from desktop saves. Re-test a completed session and an immediate reload after installing a repair before each browser release.
+
+The docked screen resolves the saved port name rather than the current sensor contact. Next station UI polish: make the persistent nav button show the current docked state instead of a new approach quote.
