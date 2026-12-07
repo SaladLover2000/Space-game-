@@ -52,3 +52,15 @@ The voyage uses existing ship and robot art and preserves the cost of studious p
 | ANIM-02 | Walk right and left across the cutaway; pause at the engine; repeat at different window sizes | A stance shoe remains planted during the steady part of each walk; feet stay on the deck while the torso leans into maintenance | Ten new checks passed, including measured sole contact/slip, weight transfer and settling. Captured 67 rendered frames across 1280×720, 1600×900 and 1920×1080. | Passed |
 
 The Godot 4.4.1 import and all 26 suites passed across the full run and the final targeted rerun of the timing-sensitive room-follow check (663 assertions). Chrome was tested with a separate save and the exact exported assets packaged for publication. No check on the owner's signed-in Chrome profile or physical hardware. The bridge and the separate full-screen Engine Bay were not redesigned in this fix.
+
+## Docking readiness
+
+| ID | Scenario | Result |
+| --- | --- | --- |
+| DOCK-01 | Follow Echo Beacon into Passing Stations before contact | Chrome rendered all five checks and a disabled docking request. Station artwork stays inside its panel instead of crossing behind the controls. All checks and Return to ship fit above the focus bar in the 1363×936 Chrome viewport. |
+| DOCK-02 | Enter range with missing requirements, then meet each threshold | The automated voyage test verified that contact updates the page; level and sensor clear independently of hull; and the request enables only after all requirements pass. A successful request charged one fee and the docked state persisted on reload. |
+| DOCK-03 | Inspect the label after docking | Follow-up: the arrival screen still shows the saved station identifier instead of its display name. |
+
+Godot 4.4.1 import, launch smoke, and all 26 automated suites passed (670 assertions). Native Linux rendering could not start because the virtual display could not open its X11 socket. The rendered check was in cloud Chrome, not the three native window sizes, the owner's Windows machine, or a physical controller.
+
+The final Chrome build opened the interrupted test session paused, resumed it, and awarded exactly two credits (50 → 52). The checklist reflected the new balance. Restoring cabin lights and immediately reloading preserved both the repair and the 52-credit balance. No game-origin console errors were observed. The private site release uses the same compiled files as the checked preview.

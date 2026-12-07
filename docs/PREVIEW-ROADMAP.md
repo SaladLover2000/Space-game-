@@ -40,4 +40,6 @@ python tools/build_web.py --godot <godot-binary> --template <web_nothreads_relea
 
 This packages the existing Godot game as a static site, using compressed engine bytes and bounded resource chunks rather than changing the art or mechanics. Commit only source to GitHub. Deploy through the separate owner-private site. Do not include accounts, local profiles, browser save data, credentials, or generated preview binaries in source commits.
 
+After Echo Beacon, Passing Stations lists what is ready and what still needs work before docking. Keep the fee and requirements in the existing balance data; do not move station preparation into the focus timer.
+
 Keep the game tab open to study. The tab title shows focus progress; Chrome may defer repainting or audio when it suspends tabs. Closing a tab ends that running instance, and a pending focus timer reopens paused from its last checkpoint. Browser saves are tied to the current profile and site, separate from desktop saves. Re-test a completed session and an immediate reload after installing a repair before each browser release.
