@@ -8,6 +8,9 @@ func _init(page_host: Control) -> void:
 func build() -> void:
 	pass
 
+func refresh_state() -> void:
+	pass
+
 func teardown() -> void:
 	# Discover page-owned node references, including new fields added in the future.
 	for property in host.get_property_list():

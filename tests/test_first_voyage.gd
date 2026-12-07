@@ -69,6 +69,28 @@ func run() -> void:
 	check(game.shakedown_phase() == "logged" and game.state.cabin_lights_restored,"discovery, engine and lights survive reopening the save")
 	action(scene,"Check passing stations").pressed.emit()
 	check(scene.current_page == "stations","voyage leads into the existing station game")
+	var page = scene.active_page
+	check(page.checklist.size() == 5 and page.request_button.disabled,"all docking requirements are visible before a contact appears")
+	check(page.checklist[0].text.begins_with("Needed:") and "350 docking fee" in page.checklist[4].text,"out-of-range and existing fee are visible together")
+	game.state.cruise_seconds = 190.0
+	scene.refresh_contacts()
+	await process_frame
+	await process_frame
+	page = scene.active_page
+	check(page.checklist[0].text.begins_with("Ready:") and page.request_button.disabled,"contact entering range updates the page without unlocking an unqualified ship")
+	game.state.engine_modules = {"pump":1,"injector":1,"cooling":1,"nozzle":1}
+	game.state.equipped.antenna = "antenna_sensor"
+	game.state.credits = 350
+	game.state.hull_integrity = 89
+	game.changed.emit()
+	check(page.checklist[1].text.begins_with("Ready:") and page.checklist[2].text.begins_with("Ready:") and page.checklist[3].text.begins_with("Needed:") and page.request_button.disabled,"level and sensor clear independently of hull readiness")
+	game.state.hull_integrity = 90
+	game.changed.emit()
+	check(page.checklist[3].text.begins_with("Ready:") and page.checklist[4].text.begins_with("Ready:") and not page.request_button.disabled and game.docking_lock().is_empty(),"request unlocks only when all docking rules pass")
+	page.request_button.pressed.emit()
+	check(not game.state.docked_station.is_empty() and game.state.credits == 0 and scene.active_page.checklist.is_empty(),"docking charges once and replaces the checklist with station services")
+	game.load_progress()
+	check(not game.state.docked_station.is_empty() and game.state.credits == 0,"docking and its fee survive a reload")
 	scene.queue_free()
 	await process_frame
 	for suffix in ["", ".bak", ".tmp"]:

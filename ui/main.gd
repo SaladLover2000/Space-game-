@@ -498,6 +498,7 @@ func purchase_room() -> void:
 	refresh()
 
 func refresh() -> void:
+	if active_page: active_page.refresh_state()
 	if quiet_active and Game.active.is_empty():
 		set_quiet_view(false)
 	status.text = "%s aboard %s   /   %d credits   /   %d research XP   /   Battery %d%%" % [Game.state.robot, Game.state.ship, Game.state.credits, Game.state.xp, Game.state.battery]

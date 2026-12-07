@@ -18,13 +18,26 @@ func station_contact() -> Dictionary:
 	if phase < sensor_range: return {}
 	return {"id":"station_%d" % (int(game.state.cruise_seconds/STATION_PERIOD)%STATION_NAMES.size()),"name":STATION_NAMES[int(game.state.cruise_seconds/STATION_PERIOD)%STATION_NAMES.size()],"price":game.port_rules("station").price,"level":game.port_rules("station").level}
 
+func readiness() -> Array[Dictionary]:
+	var rules: Dictionary = game.port_rules("station")
+	var in_range := not station_contact().is_empty()
+	var level: int = game.ship_level()
+	var sensor: bool = game.has_docking_sensor()
+	var engine: int = game.state.engine_condition
+	var hull: int = game.state.hull_integrity
+	var credits: int = game.state.credits
+	return [
+		{"ready":in_range, "detail":"Station contact in range" if in_range else "No station in range. Keep cruising.", "lock":"No station is currently in sensor range."},
+		{"ready":level >= rules.level, "detail":"Ship level %d / %d required" % [level,rules.level], "lock":"Station approach requires overall ship level %d." % int(rules.level)},
+		{"ready":sensor, "detail":"Docking sensor fitted" if sensor else "Fit Docking LiDAR or Rendezvous Radar.", "lock":"Fit docking LiDAR or rendezvous radar for approach."},
+		{"ready":engine >= rules.engine_condition and hull >= rules.hull_integrity, "detail":"Engine %d%% (need %d%%)  /  Hull %d%% (need %d%%)" % [engine,rules.engine_condition,hull,rules.hull_integrity], "lock":"Approach requires engine %d%% and hull %d%%." % [rules.engine_condition,rules.hull_integrity]},
+		{"ready":credits >= rules.price, "detail":"%d credits available / %d docking fee" % [credits,rules.price], "lock":"Station docking costs %d credits." % int(rules.price)}
+	]
+
 func docking_lock() -> String:
 	if not game.state.docked_station.is_empty(): return "Already docked."
-	if game.station_contact().is_empty(): return "No station is currently in sensor range."
-	if game.ship_level() < game.port_rules("station").level: return "Station approach requires overall ship level %d." % int(game.port_rules("station").level)
-	if not game.has_docking_sensor(): return "Fit docking LiDAR or rendezvous radar for approach."
-	if game.state.engine_condition < game.port_rules("station").engine_condition or game.state.hull_integrity < game.port_rules("station").hull_integrity: return "Approach requires engine %d%% and hull %d%%." % [game.port_rules("station").engine_condition,game.port_rules("station").hull_integrity]
-	if game.state.credits < game.port_rules("station").price: return "Station docking costs %d credits." % int(game.port_rules("station").price)
+	for requirement in readiness():
+		if not requirement.ready: return requirement.lock
 	return ""
 
 func dock_station() -> Dictionary:

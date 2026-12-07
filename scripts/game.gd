@@ -317,6 +317,9 @@ func set_flight_mode(mode: String) -> Dictionary:
 func station_contact() -> Dictionary:
 	return docking.station_contact()
 
+func docking_readiness() -> Array[Dictionary]:
+	return docking.readiness()
+
 func docking_lock() -> String:
 	return docking.docking_lock()
 
