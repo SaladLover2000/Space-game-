@@ -83,3 +83,12 @@ Source: `5628d64`. Godot 4.4.1 import and 26 headless suites passed (676 asserti
 | WEB-06 | Resume a one-minute focus checkpoint, dock while it is running, then restore lights and immediately reload | The countdown continued through docking. Saw one payment (0 → 2 credits, +1 XP). The balance, port, and free cabin-light repair persisted on reload. |
 
 Source: `715779b`. Two assertions reproduced the missing docked navigation before the fix. Godot 4.4.1 import and 26 suites passed (679 assertions). Visually checked the compiled build at 1363 × 936 in cloud Chrome with a synthetic save. Native Xvfb could not open its local socket; native layout sizes, Windows, and controller hardware were not verified.
+
+### Starter repair with the focus bar hidden
+
+| ID | Scenario | Result |
+| --- | --- | --- |
+| WEB-07 | Begin from a blank test save, name a task, finish a minute of focus in the Shop | The previous build paid once but only pointed back to the hidden focus bar. Two automated assertions reproduced the missing action. |
+| WEB-08 | Open the fixed build with that earned repair pending, finish another minute in the Shop, then install the lights and immediately reload | No repair button during focus; afterward the Shop offered **Restore cabin lights (free)**. Saw exactly one payout (2 → 4 credits, 1 → 2 XP). The button returned to the ship, and both the four-credit balance and lit cabin survived reload. |
+
+Source: `f37951c`. Godot 4.4.1 isolated launch, import and all 26 headless suites passed (684 assertions). Visually checked the exact compiled export in rendered cloud Chrome at 1363 × 936. Neither Windows nor a physical controller nor the three specified native window sizes were tested. The browser run used a synthetic save on the local preview origin, not the owner's live save.
