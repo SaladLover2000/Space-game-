@@ -59,6 +59,8 @@ var timer_label: Label
 var reward_label: Label
 var status: Label
 var message: Label
+var post_focus_row: HBoxContainer
+var post_focus_repair: Button
 var pause_button: Button
 var start_button: Button
 var duration: SpinBox
@@ -116,7 +118,7 @@ func _ready() -> void:
 		var target: String = entry[1]
 		nav_buttons[target] = button(nav,entry[0],func(): show_page(target))
 	contact_button = button(nav,"Contacts",func(): show_page("stations"))
-	button(nav,"Focus bar",func(): focus_dock.reveal())
+	button(nav,"Focus bar",func(): focus_dock.reveal(); refresh_message())
 	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(scroll)
@@ -130,11 +132,19 @@ func _ready() -> void:
 	focus_dock.cancel_requested.connect(confirm_cancel)
 	focus_dock.quiet_requested.connect(func(): set_quiet_view(not quiet_active))
 	focus_dock.cabin_lights_requested.connect(restore_cabin_lights)
+	focus_dock.dismissed_now.connect(refresh_message)
 	message = label("", 14)
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message.modulate = Color("e8cf87")
-	root.add_child(message)
-	message.visible = false
+	post_focus_row = HBoxContainer.new()
+	post_focus_row.add_theme_constant_override("separation",12)
+	root.add_child(post_focus_row)
+	message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	post_focus_row.add_child(message)
+	post_focus_repair = button(post_focus_row,"Restore cabin lights (free)",restore_cabin_lights)
+	post_focus_repair.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	post_focus_repair.tooltip_text = "Install the starter fuse or leave it for later."
+	post_focus_row.hide()
 	Game.changed.connect(refresh)
 	Game.completed.connect(on_completed)
 	Game.storage_error.connect(func(_text: String): refresh_message())
@@ -440,7 +450,7 @@ func build_first_voyage() -> void:
 			if remaining == 0:
 				button(room_panel,"Restore engine / %d credits" % price,func(): notice = Game.purchase("engine"); refresh())
 			else:
-				button(room_panel,"Focus to earn credits",func(): focus_dock.reveal(); focus_dock.task.grab_focus())
+				button(room_panel,"Focus to earn credits",func(): focus_dock.reveal(); refresh_message(); focus_dock.task.grab_focus())
 		"ready":
 			if not Game.state.docked_station.is_empty():
 				room_text("Undock to take the ship on its first flight.",14)
@@ -511,6 +521,8 @@ func refresh_message() -> void:
 	var error: String = Game.last_error
 	message.text = error if not error.is_empty() else notice
 	message.visible = not error.is_empty() or (not quiet_active and not notice.is_empty())
+	post_focus_repair.visible = not quiet_active and Game.can_restore_cabin_lights() and (focus_dock.context_hidden or focus_dock.dismissed)
+	post_focus_row.visible = message.visible or post_focus_repair.visible
 
 func play_feedback(cue: String) -> void:
 	feedback.play(cue,Game.state.controller_rumble,Game.state.action_sounds)
@@ -563,8 +575,6 @@ func open_compact() -> void:
 
 func on_completed(credits: int, xp: int) -> void:
 	notice = "Session complete. +%d credits, +%d XP. Your companion feels brighter." % [credits, xp]
-	if Game.can_restore_cabin_lights() and focus_dock.context_hidden:
-		notice += " Starter fuse ready in the ship's focus bar."
 	DisplayServer.window_request_attention()
 	play_feedback("complete")
 	if Game.state.sound:

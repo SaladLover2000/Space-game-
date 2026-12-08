@@ -52,7 +52,20 @@ func run() -> void:
 	game.save_path = "user://missing-restore-directory/save.json"
 	check(not game.restore_cabin_lights() and game.state == before,"a failed save rolls back the repair")
 	game.save_path = save_path
-	scene.focus_dock.restore_lights.pressed.emit()
+	scene.show_page("shop")
+	var post_focus_repair: Button = scene.get("post_focus_repair")
+	check(post_focus_repair != null and post_focus_repair.is_visible_in_tree(),"shop exposes the optional starter repair without the focus bar")
+	game.start_session(1)
+	check(post_focus_repair == null or not post_focus_repair.is_visible_in_tree(),"starter repair shortcut stays out of the way during the next focus")
+	game.cancel_session()
+	check(post_focus_repair != null and post_focus_repair.is_visible_in_tree(),"deferring a ready repair does not lose the shortcut")
+	if post_focus_repair != null:
+		post_focus_repair.pressed.emit()
+	else:
+		scene.focus_dock.restore_lights.pressed.emit()
+	check(scene.current_page == "ship","repair returns to the ship to show the lights")
+	check(post_focus_repair == null or not post_focus_repair.is_visible_in_tree(),"shortcut clears after the single installation")
+
 	check(game.state.cabin_lights_restored and not scene.focus_dock.restore_lights.visible,"the actual repair button installs the fuse and clears itself")
 	check(scene.ship_view.expression() == "upgraded","the repair triggers a visible companion reaction")
 	check(game.state.credits == 2 and game.state.owned.is_empty() and not game.restore_cabin_lights(),"repair is free, separate from upgrades, and cannot repeat")

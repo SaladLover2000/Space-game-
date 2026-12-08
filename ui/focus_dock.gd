@@ -2,6 +2,7 @@ extends PanelContainer
 signal cancel_requested
 signal quiet_requested
 signal cabin_lights_requested
+signal dismissed_now
 var timer: Label
 var reward: Label
 var saving_goal: Label
@@ -83,7 +84,7 @@ func _ready() -> void:
 	var secondary := HBoxContainer.new()
 	controls.add_child(secondary)
 	cancel_button = action(secondary,"Cancel",func(): cancel_requested.emit())
-	hide_button = action(secondary,"Hide",func(): dismissed = true; hide())
+	hide_button = action(secondary,"Hide",func(): dismissed = true; hide(); dismissed_now.emit())
 	quiet_button = action(secondary,"Quiet view",func(): quiet_requested.emit())
 	restore_lights = action(secondary,"Restore cabin lights",func(): cabin_lights_requested.emit())
 	restore_lights.tooltip_text = "Install the starter fuse at no credit cost."
