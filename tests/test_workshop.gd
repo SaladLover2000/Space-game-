@@ -85,6 +85,13 @@ func run() -> void:
 		shop.ship_view._gui_input(event)
 		check(shop.selected_slot == slot, "ship hotspot opens the " + slot + " category")
 	shop.select_slot("engine")
+	game.state.engine_condition = 90
+	shop.refresh()
+	check(shop.patch_button.text == "Patch to 100%  /  10 credits", "patch quotes the actual capped condition")
+	var before_patch: int = game.state.credits
+	shop.patch_button.pressed.emit()
+	check(game.state.engine_condition == 100 and game.state.credits == before_patch - 10, "patch matches the quoted condition and price")
+	check(shop.patch_button.disabled and shop.patch_button.text == "Engine at full condition", "full engine does not advertise a paid patch")
 	before = game.state.duplicate(true)
 	shop.preview_buttons.engine_ion.pressed.emit()
 	check(shop.ship_view.equipment().engine == "engine_ion" and game.state == before, "preview changes only displayed equipment, never saved progress")

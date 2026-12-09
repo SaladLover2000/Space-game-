@@ -146,7 +146,7 @@ func _ready() -> void:
 	sidebar.add_child(condition)
 	patch_button = button(sidebar,"",func(): service(false))
 	overhaul_button = button(sidebar,"",func(): service(true))
-	repair_note = text(sidebar,"Affordable engine patches and full overhauls. Most asteroid contacts cause no damage.",13)
+	repair_note = text(sidebar,"A patch restores some condition. A full overhaul restores 100% and unlocks replacement engines.",13)
 	hull_patch_button = button(sidebar,"Patch hull / %d credits" % Game.balance.hull_patch_price,func(): feedback.text = Game.patch_hull().message; refresh())
 	robot_oil_button = button(sidebar,"Oil joints / %d credits" % Game.balance.robot_care.oil_price,func(): care_robot(false))
 	robot_repair_button = button(sidebar,"Repair robot frame / %d credits" % Game.balance.robot_care.full_price,func(): care_robot(true))
@@ -276,7 +276,7 @@ func refresh() -> void:
 	patch_button.visible = show_repairs
 	overhaul_button.visible = show_repairs
 	repair_note.visible = show_repairs
-	patch_button.text = "Patch +%d%%  /  %d credits" % [Game.balance.engine_patch_points, Game.balance.engine_patch_price]
+	patch_button.text = Game.engine_patch_label()
 	patch_button.disabled = Game.state.engine_condition >= 100
 	overhaul_button.text = "Full overhaul  /  %d credits" % Game.engine_overhaul_price()
 	overhaul_button.disabled = Game.state.engine_condition >= 100 and "engine" in Game.state.owned

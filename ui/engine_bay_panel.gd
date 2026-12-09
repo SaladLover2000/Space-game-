@@ -54,7 +54,8 @@ func refresh() -> void:
 	preview_buttons.clear()
 	text(sidebar,"PROPULSION / Ship level %d" % Game.ship_level())
 	text(sidebar,"Engine %d%% / Hull %d%%" % [Game.state.engine_condition,Game.state.hull_integrity])
-	button(sidebar,"Patch engine / %d credits" % Game.balance.engine_patch_price,func(): note.text = Game.service_engine(false).message)
+	var patch := button(sidebar,Game.engine_patch_label(),func(): note.text = Game.service_engine(false).message)
+	patch.disabled = Game.state.engine_condition >= 100
 	button(sidebar,"Engine overhaul / %d credits" % Game.engine_overhaul_price(),func(): note.text = Game.service_engine(true).message)
 	for item in Game.engine_modules:
 		var id: String = item.id

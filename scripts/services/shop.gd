@@ -124,6 +124,14 @@ func engine_overhaul_price() -> int:
 			return int(item.price)
 	return 50
 
+func engine_patch_target() -> int:
+	return mini(100, int(game.state.engine_condition) + int(game.balance.engine_patch_points))
+
+func engine_patch_label() -> String:
+	if game.state.engine_condition >= 100:
+		return "Engine at full condition"
+	return "Patch to %d%%  /  %d credits" % [engine_patch_target(), game.balance.engine_patch_price]
+
 func service_engine(full: bool = false) -> Dictionary:
 	if game.state.engine_condition >= 100 and (not full or "engine" in game.state.owned):
 		return {"ok": false, "message": "Engine is already in full condition."}
@@ -132,7 +140,7 @@ func service_engine(full: bool = false) -> Dictionary:
 		return {"ok": false, "message": "Need %d more credits for this repair." % (price - game.state.credits)}
 	var before: Dictionary = game.state.duplicate(true)
 	game.state.credits -= price
-	game.state.engine_condition = 100 if full else mini(100, int(game.state.engine_condition) + int(game.balance.engine_patch_points))
+	game.state.engine_condition = 100 if full else engine_patch_target()
 	if full and "engine" not in game.state.owned:
 		game.state.owned.append("engine")
 		clear_purchased_goal("engine")

@@ -210,6 +210,9 @@ func equip_part(id: String) -> Dictionary:
 func engine_overhaul_price() -> int:
 	return shop.engine_overhaul_price()
 
+func engine_patch_label() -> String:
+	return shop.engine_patch_label()
+
 func service_engine(full: bool = false) -> Dictionary:
 	return shop.service_engine(full)
 
