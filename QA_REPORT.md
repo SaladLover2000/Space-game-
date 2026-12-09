@@ -92,3 +92,12 @@ Source: `715779b`. Two assertions reproduced the missing docked navigation befor
 | WEB-08 | Open the fixed build with that earned repair pending, finish another minute in the Shop, then install the lights and immediately reload | No repair button during focus; afterward the Shop offered **Restore cabin lights (free)**. Saw exactly one payout (2 → 4 credits, 1 → 2 XP). The button returned to the ship, and both the four-credit balance and lit cabin survived reload. |
 
 Source: `f37951c`. Godot 4.4.1 isolated launch, import and all 26 headless suites passed (684 assertions). Visually checked the exact compiled export in rendered cloud Chrome at 1363 × 936. Neither Windows nor a physical controller nor the three specified native window sizes were tested. The browser run used a synthetic save on the local preview origin, not the owner's live save.
+
+### Engine patch quote
+
+| ID | Scenario | Result |
+| --- | --- | --- |
+| SHOP-01 | Open Shop at 90% engine condition, patch, then reload immediately | Previous Chrome build advertised +25% despite the 100% cap. The fixed build quoted 100% for 10 credits. Clicking deducted 10, disabled the completed patch, and left the overhaul distinct. The 100% condition and balance survived reload. |
+| WEB-09 | Resume a one-minute focus checkpoint, then browse the Shop until the timer completes | Exactly one payout (50 → 52 credits, 0 → 1 XP). The paid engine patch took the balance to 42, and the resulting balance and XP persisted after reload. The free cabin-light action remained available. |
+
+Source: `29b0914`. Godot 4.4.1 import, isolated launch smoke and 26 headless suites passed (687 assertions). Rendered the exact compiled build in cloud Chrome at 1363 × 936 with an isolated synthetic checkpoint. The separate Engine Bay label shares the tested quote helper; its panel was not manually checked. Native viewport sizes, Windows hardware and a physical controller were not verified.

@@ -47,3 +47,5 @@ Keep the game tab open to study. The tab title shows focus progress; Chrome may 
 The docked screen resolves the saved port name rather than the current sensor contact. The top navigation shows Docked until departure, with the current port in its tooltip. Next QA priority: play from first launch through the cabin-light repair without instructions, then check for any obstacles to starting a second focus session.
 
 The release check now covers a fresh start, a second focus session while a repair is deferred, and installing free cabin lights from the Shop with the focus bar hidden. Next, give the orbital dockyard's repair pricing and controls a longer playtest; keep the optional first-voyage path separate from study.
+
+The dockyard now shows the engine condition a patch buys, with the same price and unlock rules as before. Continue the dockyard playtest with part previews, equip controls and Pip's hoist before expanding the economy.
