@@ -198,6 +198,8 @@ func on_resized() -> void:
 func select_slot(slot: String) -> void:
 	if not SLOTS.has(slot):
 		return
+	if selected_slot != slot:
+		side_scroll.scroll_vertical = 0
 	selected_slot = slot
 	category_picker.select(category_indices[slot])
 	ship_view.selected_slot = slot

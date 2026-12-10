@@ -74,6 +74,19 @@ func run() -> void:
 	scene.show_page("shop")
 	await process_frame
 	var shop: Control = scene.workshop
+	await process_frame
+	shop.side_scroll.scroll_vertical = 120
+	check(shop.side_scroll.scroll_vertical > 0, "shop fixture scrolls the long parts list")
+	shop.refresh()
+	await process_frame
+	check(shop.side_scroll.scroll_vertical > 0, "refreshing the same category preserves the browse position")
+	shop.select_slot("robot_shell")
+	await process_frame
+	check(shop.side_scroll.scroll_vertical == 0, "switching from ship upgrades reveals the robot category controls")
+	shop.side_scroll.scroll_vertical = 120
+	shop.select_slot("engine")
+	await process_frame
+	check(shop.side_scroll.scroll_vertical == 0, "switching back reveals the ship category selector")
 	var slot_points := {"engine":Vector2(249,80),"hull":Vector2(199,79),"wings":Vector2(215,25),"antenna":Vector2(170,35),"paint":Vector2(130,79),"lights":Vector2(60,110),"interior":Vector2(60,75)}
 	for slot in slot_points:
 		var event := InputEventMouseButton.new()
