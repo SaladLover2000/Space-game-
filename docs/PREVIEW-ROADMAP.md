@@ -49,3 +49,5 @@ The docked screen resolves the saved port name rather than the current sensor co
 The release check now covers a fresh start, a second focus session while a repair is deferred, and installing free cabin lights from the Shop with the focus bar hidden. Next, give the orbital dockyard's repair pricing and controls a longer playtest; keep the optional first-voyage path separate from study.
 
 The dockyard now shows the engine condition a patch buys, with the same price and unlock rules as before. Continue the dockyard playtest with part previews, equip controls and Pip's hoist before expanding the economy.
+
+Category changes return the parts sidebar to the top. Refreshes within one category keep the current browse position.

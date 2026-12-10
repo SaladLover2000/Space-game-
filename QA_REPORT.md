@@ -101,3 +101,12 @@ Source: `f37951c`. Godot 4.4.1 isolated launch, import and all 26 headless suite
 | WEB-09 | Resume a one-minute focus checkpoint, then browse the Shop until the timer completes | Exactly one payout (50 → 52 credits, 0 → 1 XP). The paid engine patch took the balance to 42, and the resulting balance and XP persisted after reload. The free cabin-light action remained available. |
 
 Source: `29b0914`. Godot 4.4.1 import, isolated launch smoke and 26 headless suites passed (687 assertions). Rendered the exact compiled build in cloud Chrome at 1363 × 936 with an isolated synthetic checkpoint. The separate Engine Bay label shares the tested quote helper; its panel was not manually checked. Native viewport sizes, Windows hardware and a physical controller were not verified.
+
+### Dockyard parts navigation
+
+| ID | Scenario | Result |
+| --- | --- | --- |
+| SHOP-02 | Scroll the Engine list, open Robot upgrades, select Arms, scroll again, then return to Ship upgrades | Previous Chrome build carried scroll position into the new category and hid the robot tabs. The fixed build exposed each new category's controls. Ordinary refresh preserves position while browsing the same list. |
+| WEB-10 | Resume a one-minute focus checkpoint, switch upgrade categories, install free cabin lights, then reload | Exactly one payout (50 → 52 credits and 0 → 1 XP). The lights remained online and the balance and XP remained unchanged after reload. |
+
+Source: `cfad593`. Godot 4.4.1 import and isolated launch smoke passed, as did all 26 headless suites (691 assertions). Reproduced and visually checked the fixed flow in cloud Chrome at 1363 × 936 with an isolated save. Native layout sizes, Windows hardware, and a physical controller were not verified.

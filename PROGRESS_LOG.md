@@ -11,3 +11,4 @@
 - 2026-12-07 ET: Replaced the approach quote in top navigation with Docked and the port tooltip while docked. In isolated Chrome, verified the label after dock/reload/undock, one focus payout, and the persisted cabin repair. Source: `715779b`.
 - 2026-12-08 ET: Made the free starter repair reachable even when the focus bar is hidden. Reproduced on a new test save; verified the fixed export hides the action during focus, pays once on completion and keeps the lights and credits after reload. Source: `f37951c`.
 - 2026-12-09 ET: Made engine patch buttons quote the capped result and stop offering a paid patch at full condition. Verified the real Chrome control, one timer payout, the patch charge and the immediate reload. Source: `29b0914`.
+- 2026-12-10 ET: Fixed dockyard category switches that hid the controls above the old scroll position. Visually verified Ship → Robot Arms → Ship, then the single focus payout and free light repair after reload. Source: `cfad593`.
