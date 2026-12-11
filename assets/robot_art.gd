@@ -258,7 +258,7 @@ func clearance(outfit: Dictionary) -> float:
 func build_description(outfit: Dictionary) -> String:
 	var size := bounds(outfit).size
 	var original := bounds({}).size
-	return "Your build / %.2fx original height  /  %.2fx original width" % [size.y/original.y,size.x/original.x]
+	return "%.2fx H × %.2fx W vs. stock" % [size.y/original.y,size.x/original.x]
 
 func texture_for(id: String, angle: int = 0) -> Texture2D:
 	if angle != 0:

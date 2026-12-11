@@ -232,7 +232,7 @@ func preview_part(id: String) -> void:
 	robot_preview.queue_redraw()
 	ship_view.queue_redraw()
 	feedback.text = "PREVIEW ONLY / " + item.name + " - no credits spent."
-	detail.text = SLOTS[selected_slot] + "\nPreview: " + item.name
+	update_build_detail()
 
 func buy_part(id: String) -> void:
 	var item: Dictionary = Game.part_by_id(id)
@@ -252,16 +252,20 @@ func service(full: bool) -> void:
 	feedback.text = result.message
 	refresh()
 
+func update_build_detail() -> void:
+	detail.text = SLOTS[selected_slot] + ("\nPreview: " + Game.part_by_id(preview_id).name if not preview_id.is_empty() else "\nEquipped design")
+	if selected_slot.begins_with("robot_"):
+		var showing_preview := not preview_id.is_empty()
+		var outfit: Dictionary = robot_preview.preview_equipped if showing_preview else Game.state.equipped
+		detail.text += ("\nPreview dimensions: " if showing_preview else "\nEquipped dimensions: ") + robot_preview.art.build_description(outfit)
+
 func refresh() -> void:
 	if not is_instance_valid(cards):
 		return
 	sensor_panel.visible = selected_slot == "antenna"
 	graffiti_panel.visible = selected_slot in ["paint","robot_paint"]
 	update_rack_status()
-	detail.text = SLOTS[selected_slot] + ("\nPreview: " + Game.part_by_id(preview_id).name if not preview_id.is_empty() else "\nEquipped design")
-	if selected_slot.begins_with("robot_"):
-		var outfit: Dictionary = robot_preview.preview_equipped if not robot_preview.preview_equipped.is_empty() else Game.state.equipped
-		detail.text += "\n" + robot_preview.art.build_description(outfit)
+	update_build_detail()
 	var robot_mode := selected_slot.begins_with("robot_")
 	hull_patch_button.visible = not robot_mode
 	robot_oil_button.visible = robot_mode

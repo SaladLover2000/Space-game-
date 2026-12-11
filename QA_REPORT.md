@@ -110,3 +110,13 @@ Source: `29b0914`. Godot 4.4.1 import, isolated launch smoke and 26 headless sui
 | WEB-10 | Resume a one-minute focus checkpoint, switch upgrade categories, install free cabin lights, then reload | Exactly one payout (50 → 52 credits and 0 → 1 XP). The lights remained online and the balance and XP remained unchanged after reload. |
 
 Source: `cfad593`. Godot 4.4.1 import and isolated launch smoke passed, as did all 26 headless suites (691 assertions). Reproduced and visually checked the fixed flow in cloud Chrome at 1363 × 936 with an isolated save. Native layout sizes, Windows hardware, and a physical controller were not verified.
+
+### Robot upgrade dimensions
+
+| ID | Scenario | Result |
+| --- | --- | --- |
+| SHOP-03 | Open Robot → Arms, raise the hoist, and preview Heavy salvage arms | Previous Chrome build showed the part name but removed dimensions. The corrected build showed 1.00× stock height and 1.29× stock width immediately, without charging for the preview. |
+| SHOP-04 | Install the arms while racked, lower Pip, restore free cabin lights, and reload | One 45-credit charge. The label changed from preview to equipped; the installed arms, 257 credits, 101 XP, and lit cabin survived reload. |
+| WEB-11 | Resume a paused one-minute checkpoint and use the hoist while focus runs | Saw one focus payout (300 to 302 credits; 100 to 101 XP), before the upgrade charge. |
+
+Source: `59e7c3b`. Godot 4.4.1 import, isolated launch smoke, and 26 headless suites passed (693 assertions). Verified the compiled build in cloud Chrome at 1363 × 936 with a synthetic save. Native window sizes, Windows, storage eviction, and physical controller hardware were not checked.

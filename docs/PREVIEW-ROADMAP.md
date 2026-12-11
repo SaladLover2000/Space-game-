@@ -51,3 +51,5 @@ The release check now covers a fresh start, a second focus session while a repai
 The dockyard now shows the engine condition a patch buys, with the same price and unlock rules as before. Continue the dockyard playtest with part previews, equip controls and Pip's hoist before expanding the economy.
 
 Category changes return the parts sidebar to the top. Refreshes within one category keep the current browse position.
+
+The robot workshop now distinguishes preview dimensions from equipped dimensions. The Chrome regression covers the hoist and one arm purchase, then a reload. Other part categories and a longer seeded interaction soak are still useful follow-up checks.
