@@ -120,3 +120,12 @@ Source: `cfad593`. Godot 4.4.1 import and isolated launch smoke passed, as did a
 | WEB-11 | Resume a paused one-minute checkpoint and use the hoist while focus runs | Saw one focus payout (300 to 302 credits; 100 to 101 XP), before the upgrade charge. |
 
 Source: `59e7c3b`. Godot 4.4.1 import, isolated launch smoke, and 26 headless suites passed (693 assertions). Verified the compiled build in cloud Chrome at 1363 × 936 with a synthetic save. Native window sizes, Windows, storage eviction, and physical controller hardware were not checked.
+
+### Ship framing in the dockyard
+
+| ID | Scenario | Result |
+| --- | --- | --- |
+| SHOP-05 | In the Shop, zoom in on the ship, reset its framing, then switch to Robot upgrades and rotate to Back | In the previous build, Fit view remained visible under Pip but acted on the hidden ship. The fixed build shows **Fit ship** only in ship categories. It resets the ship framing; Back still turns Pip, including after switching to Paint. |
+| WEB-12 | Resume a one-minute focus checkpoint; browse Ship and Robot; restore free cabin lights and reload | One payout (300 → 302 credits, 100 → 101 XP). Both balances and the lit cabin survived reload. |
+
+Source: `1052d06`. Reproduced two failures in the robot service suite before the fix. Godot 4.4.1 import, isolated launch smoke, and all 26 headless suites passed (696 assertions). Visually checked the exact compiled web build in cloud Chrome at 1363 × 936, with a synthetic save. Windows, native target resolutions, physical controller input and storage eviction were not checked.

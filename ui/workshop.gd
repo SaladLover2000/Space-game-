@@ -16,6 +16,7 @@ var turn_buttons: Array[Button] = []
 var hull_patch_button: Button
 var robot_oil_button: Button
 var robot_repair_button: Button
+var fit_ship_button: Button
 var rack_button: Button
 var rack_status: Label
 var ship_view: ShipView
@@ -97,7 +98,7 @@ func _ready() -> void:
 	preview_stage.add_child(destinations)
 	button(destinations,"Ship upgrades",func(): select_slot("engine"))
 	button(destinations,"Robot upgrades",func(): select_slot("robot_shell"))
-	button(destinations,"Fit view",func(): ship_view.reset_zoom())
+	fit_ship_button = button(destinations,"Fit ship",ship_view.reset_zoom)
 	feedback = text(preview_stage,"Your equipped design is shown.",15)
 	feedback.modulate = Color("c8b98a")
 	side_scroll = ScrollContainer.new()
@@ -208,6 +209,7 @@ func select_slot(slot: String) -> void:
 	category_picker.visible = not robot_preview.visible
 	optics_row.visible = robot_preview.visible
 	ship_view.visible = not robot_preview.visible
+	fit_ship_button.visible = ship_view.visible
 	rack_button.visible = robot_preview.visible
 	rack_status.visible = robot_preview.visible
 	for turn_button in turn_buttons: turn_button.visible = robot_preview.visible

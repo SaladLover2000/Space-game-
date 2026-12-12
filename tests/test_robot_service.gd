@@ -54,7 +54,20 @@ func run() -> void:
 		builds_ok = builds_ok and parts.size() == 7 and art.bounds(outfit).size.y > 20
 		for part in parts: builds_ok = builds_ok and outfit.values().has(part.id)
 	check(builds_ok,"all 3125 mixed hardware builds assemble their actual selected modules")
+	var fit: Button
+	for child in shop.find_children("*", "Button", true, false):
+		if child.text in ["Fit view", "Fit ship"]:
+			fit = child
+			break
+	shop.select_slot("engine")
+	shop.ship_view.zoom_level = 2.0
+	if fit:
+		fit.pressed.emit()
+	check(fit != null and fit.visible and fit.text == "Fit ship" and is_equal_approx(shop.ship_view.zoom_level, 1.0), "the ship-only fit control resets ship zoom in ship categories")
 	shop.select_slot("robot_arms")
+	check(fit != null and not fit.visible, "robot categories do not show an inert ship fit control")
+	shop.turn_buttons[2].pressed.emit()
+	check(bay.view_angle == 2, "the robot back-view control remains active")
 	var before: Dictionary = game.state.duplicate(true)
 	shop.buy_part("robot_arms_loader")
 	check(game.state == before and shop.action_buttons.robot_arms_loader.disabled,"installation is blocked before the robot is racked, including direct callback invocation")

@@ -13,3 +13,4 @@
 - 2026-12-09 ET: Made engine patch buttons quote the capped result and stop offering a paid patch at full condition. Verified the real Chrome control, one timer payout, the patch charge and the immediate reload. Source: `29b0914`.
 - 2026-12-10 ET: Fixed dockyard category switches that hid the controls above the old scroll position. Visually verified Ship → Robot Arms → Ship, then the single focus payout and free light repair after reload. Source: `cfad593`.
 - 2026-12-11 ET: Robot part previews show candidate dimensions immediately and distinguish the installed build on purchase. Verified the hoist, one focus payout, one upgrade charge, equipped arms, and free cabin lights after reload in isolated Chrome. Source: `59e7c3b`.
+- 2026-12-12 ET: The dockyard’s **Fit ship** button stays with the ship, not Pip. Verified real Chrome zoom and reset, robot Back and Paint controls, one focus payout and saved cabin lights after reload. Source: `1052d06`.

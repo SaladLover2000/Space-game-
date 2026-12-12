@@ -53,3 +53,5 @@ The dockyard now shows the engine condition a patch buys, with the same price an
 Category changes return the parts sidebar to the top. Refreshes within one category keep the current browse position.
 
 The robot workshop now distinguishes preview dimensions from equipped dimensions. The Chrome regression covers the hoist and one arm purchase, then a reload. Other part categories and a longer seeded interaction soak are still useful follow-up checks.
+
+The Fit ship control only appears with ship upgrades. The robot angle buttons remain available in every robot category; the rendered playtest covered Back and a switch to Paint. Continue with the remaining part categories and the longer interaction soak.
