@@ -117,9 +117,15 @@ func _ready() -> void:
 	robot_tabs = GridContainer.new()
 	robot_tabs.columns = 3
 	sidebar.add_child(robot_tabs)
+	var robot_tab_group := ButtonGroup.new()
 	for slot in ["robot_visor","robot_shell","robot_arms","robot_legs","robot_core","robot_paint"]:
 		var tab_slot: String = slot
-		category_buttons[slot] = button(robot_tabs,{"robot_visor":"Heads","robot_shell":"Chassis","robot_arms":"Arms","robot_legs":"Legs","robot_core":"Packs","robot_paint":"Paint"}[slot],func(): select_slot(tab_slot))
+		var tab := button(robot_tabs,{"robot_visor":"Heads","robot_shell":"Chassis","robot_arms":"Arms","robot_legs":"Legs","robot_core":"Packs","robot_paint":"Paint"}[slot],func():
+			if selected_slot != tab_slot:
+				select_slot(tab_slot))
+		tab.toggle_mode = true
+		tab.button_group = robot_tab_group
+		category_buttons[slot] = tab
 	robot_tabs.hide()
 	optics_row = HBoxContainer.new()
 	optics_row.add_theme_constant_override("separation",12)
@@ -206,6 +212,9 @@ func select_slot(slot: String) -> void:
 	ship_view.selected_slot = slot
 	robot_preview.visible = slot.begins_with("robot_")
 	robot_tabs.visible = robot_preview.visible
+	if robot_tabs.visible:
+		for tab_slot in category_buttons:
+			category_buttons[tab_slot].set_pressed_no_signal(tab_slot == slot)
 	category_picker.visible = not robot_preview.visible
 	optics_row.visible = robot_preview.visible
 	ship_view.visible = not robot_preview.visible
