@@ -55,3 +55,5 @@ Category changes return the parts sidebar to the top. Refreshes within one categ
 The robot workshop now distinguishes preview dimensions from equipped dimensions. The Chrome regression covers the hoist and one arm purchase, then a reload. Other part categories and a longer seeded interaction soak are still useful follow-up checks.
 
 The Fit ship control only appears with ship upgrades. The robot angle buttons remain available in every robot category; the rendered playtest covered Back and a switch to Paint. Continue with the remaining part categories and the longer interaction soak.
+
+The dockyard highlights the active robot category. Clicking that category again keeps the preview; switching categories resets it to the equipped design. A longer soak and smaller-window navigation remain separate checks.

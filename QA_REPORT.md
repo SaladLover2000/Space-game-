@@ -129,3 +129,12 @@ Source: `59e7c3b`. Godot 4.4.1 import, isolated launch smoke, and 26 headless su
 | WEB-12 | Resume a one-minute focus checkpoint; browse Ship and Robot; restore free cabin lights and reload | One payout (300 → 302 credits, 100 → 101 XP). Both balances and the lit cabin survived reload. |
 
 Source: `1052d06`. Reproduced two failures in the robot service suite before the fix. Godot 4.4.1 import, isolated launch smoke, and all 26 headless suites passed (696 assertions). Visually checked the exact compiled web build in cloud Chrome at 1363 × 936, with a synthetic save. Windows, native target resolutions, physical controller input and storage eviction were not checked.
+
+### Selected robot tabs
+
+| ID | Scenario | Result |
+| --- | --- | --- |
+| SHOP-06 | Open Robot → Arms, preview Heavy salvage arms, click Arms again, then switch to Paint | Arms stayed highlighted and the heavy arms and candidate dimensions remained visible without spending. Paint became the only selected tab and restored the equipped design. The three automated checks failed before the fix. |
+| WEB-13 | Resume the isolated one-minute focus checkpoint, browse the robot, restore the free lights and reload | Exactly one payout (300 → 302 credits, 100 → 101 XP). The lit cabin, credits and XP survived reload. No game-origin console errors. |
+
+Source: `d65bfba`. Godot 4.4.1 import, isolated launch smoke and all 26 headless suites passed (699 assertions). Visually checked the compiled Web export in cloud Chrome at 1363 × 936. Native layout sizes, Windows hardware, and physical controller input were not tested.
