@@ -57,3 +57,5 @@ The robot workshop now distinguishes preview dimensions from equipped dimensions
 The Fit ship control only appears with ship upgrades. The robot angle buttons remain available in every robot category; the rendered playtest covered Back and a switch to Paint. Continue with the remaining part categories and the longer interaction soak.
 
 The dockyard highlights the active robot category. Clicking that category again keeps the preview; switching categories resets it to the equipped design. A longer soak and smaller-window navigation remain separate checks.
+
+The dockyard quotes Pip's capped condition after each service before spending credits, using the same calculation as purchase. Keep service optional and the hoist gate unchanged.

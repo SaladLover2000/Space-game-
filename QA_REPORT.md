@@ -138,3 +138,12 @@ Source: `1052d06`. Reproduced two failures in the robot service suite before the
 | WEB-13 | Resume the isolated one-minute focus checkpoint, browse the robot, restore the free lights and reload | Exactly one payout (300 → 302 credits, 100 → 101 XP). The lit cabin, credits and XP survived reload. No game-origin console errors. |
 
 Source: `d65bfba`. Godot 4.4.1 import, isolated launch smoke and all 26 headless suites passed (699 assertions). Visually checked the compiled Web export in cloud Chrome at 1363 × 936. Native layout sizes, Windows hardware, and physical controller input were not tested.
+
+### Quote Pip's service result before purchase
+
+| ID | Scenario | Result |
+| --- | --- | --- |
+| SHOP-07 | Open Robot at 90% condition and hoist Pip | Previously the buttons showed only prices. Both now quote 100%, so the 8-credit oil service is visibly cheaper than the 30-credit frame repair for the same result. The 60% test checks that the options differ when they should. |
+| WEB-14 | Resume a checkpoint, oil joints in the dockyard, restore cabin lights and reload | One completed focus payout (50 to 52 credits, 0 to 1 XP). Oil charged exactly 8 credits and reached 100%; both paid service buttons then disabled. The 44-credit balance, 1 XP, 100% condition and cabin lights persisted after reload. |
+
+Source: a12da46. Godot 4.4.1 import and isolated launch passed; all 26 headless suites passed (703 assertions). Verified the actual compiled export in rendered cloud Chrome at 1363 × 936 using a synthetic save with 14 seconds remaining in a one-minute focus session. Native layout sizes, Windows and physical controller were not verified.

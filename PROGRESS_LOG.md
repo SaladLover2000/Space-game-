@@ -15,3 +15,5 @@
 - 2026-12-11 ET: Robot part previews show candidate dimensions immediately and distinguish the installed build on purchase. Verified the hoist, one focus payout, one upgrade charge, equipped arms, and free cabin lights after reload in isolated Chrome. Source: `59e7c3b`.
 - 2026-12-12 ET: The dockyard’s **Fit ship** button stays with the ship, not Pip. Verified real Chrome zoom and reset, robot Back and Paint controls, one focus payout and saved cabin lights after reload. Source: `1052d06`.
 - 2026-12-13 ET: The current robot tab is highlighted; clicking it again no longer discards a part preview. Verified Arms and Paint, one focus payout, and cabin-light persistence in isolated Chrome. Source: `d65bfba`.
+
+- 2026-12-14 ET: Pip's two dockyard services show the resulting condition and price before purchase. Verified one focus payout, one 8-credit service charge, and full condition and lit cabin after reload. Source: a12da46.
