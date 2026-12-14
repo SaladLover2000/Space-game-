@@ -287,6 +287,9 @@ func equipment_effects(outfit: Dictionary = {}) -> Dictionary:
 func effect_lines(item: Dictionary) -> Array[String]:
 	return shop.effect_lines(item)
 
+func robot_service_quote(full: bool = false) -> Dictionary:
+	return robot_care.service_quote(full)
+
 func service_robot(full: bool = false) -> Dictionary:
 	return robot_care.service_robot(full)
 

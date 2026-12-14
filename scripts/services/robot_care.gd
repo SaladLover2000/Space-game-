@@ -11,13 +11,19 @@ func robot_activity() -> String:
 	if not game.active.is_empty() and not game.active.paused: return "charging"
 	return ["maintenance","resting","sleeping","observing"][int(game.state.cruise_seconds/40.0)%4]
 
+func service_quote(full: bool = false) -> Dictionary:
+	var price: int = game.balance.robot_care.full_price if full else game.balance.robot_care.oil_price
+	var points: int = game.balance.robot_care.full_points if full else game.balance.robot_care.oil_points
+	return {"price": price, "condition": mini(100, int(game.state.robot_condition) + points)}
+
 func service_robot(full: bool = false) -> Dictionary:
 	if game.state.robot_condition >= 100: return {"ok":false,"message":"Robot is already serviced."}
-	var price: int = game.balance.robot_care.full_price if full else game.balance.robot_care.oil_price
+	var quote := service_quote(full)
+	var price: int = quote.price
 	if game.state.credits < price: return {"ok":false,"message":"Need %d credits for robot care." % price}
 	var before: Dictionary = game.state.duplicate(true)
 	game.state.credits -= price
-	game.state.robot_condition = mini(100,int(game.state.robot_condition)+(int(game.balance.robot_care.full_points) if full else int(game.balance.robot_care.oil_points)))
+	game.state.robot_condition = quote.condition
 	if not game.commit_or_rollback(before): return {"ok":false,"message":game.last_error}
 	return {"ok":true,"message":"Frame repaired and cleaned." if full else "Joints oiled and contacts cleaned."}
 

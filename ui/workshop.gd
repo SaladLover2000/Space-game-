@@ -155,8 +155,8 @@ func _ready() -> void:
 	overhaul_button = button(sidebar,"",func(): service(true))
 	repair_note = text(sidebar,"A patch restores some condition. A full overhaul restores 100% and unlocks replacement engines.",13)
 	hull_patch_button = button(sidebar,"Patch hull / %d credits" % Game.balance.hull_patch_price,func(): feedback.text = Game.patch_hull().message; refresh())
-	robot_oil_button = button(sidebar,"Oil joints / %d credits" % Game.balance.robot_care.oil_price,func(): care_robot(false))
-	robot_repair_button = button(sidebar,"Repair robot frame / %d credits" % Game.balance.robot_care.full_price,func(): care_robot(true))
+	robot_oil_button = button(sidebar,"",func(): care_robot(false))
+	robot_repair_button = button(sidebar,"",func(): care_robot(true))
 	button(sidebar,"Use equipped design",clear_preview)
 	graffiti_panel = VBoxContainer.new()
 	sidebar.add_child(graffiti_panel)
@@ -281,7 +281,15 @@ func refresh() -> void:
 	hull_patch_button.visible = not robot_mode
 	robot_oil_button.visible = robot_mode
 	robot_repair_button.visible = robot_mode
-	robot_oil_button.disabled = not robot_preview.service_ready() or Game.state.robot_condition >= 100
+	var needs_service: bool = Game.state.robot_condition < 100
+	var oil: Dictionary = Game.robot_service_quote()
+	var repair: Dictionary = Game.robot_service_quote(true)
+	robot_oil_button.text = "Oil joints to %d%% / %d credits" % [oil.condition, oil.price]
+	robot_repair_button.text = "Repair frame to %d%% / %d credits" % [repair.condition, repair.price]
+	if not needs_service:
+		robot_oil_button.text = "Joints serviced"
+		robot_repair_button.text = "Frame serviced"
+	robot_oil_button.disabled = not robot_preview.service_ready() or not needs_service
 	robot_repair_button.disabled = robot_oil_button.disabled
 	engine_title.text = "Robot condition / %d%%" % Game.state.robot_condition if robot_mode else "Engine condition / Hull %d%%" % Game.state.hull_integrity
 	condition.value = Game.state.robot_condition if robot_mode else Game.state.engine_condition

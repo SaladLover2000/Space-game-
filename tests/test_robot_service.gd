@@ -117,6 +117,18 @@ func run() -> void:
 	shop.rack_button.pressed.emit()
 	bay.advance_service(1)
 	check(bay.service_state == "free" and bay.rack_progress == 0 and not bay.service_ready(),"release button retracts the clamps and disables further installs")
+	game.state.robot_condition = 60
+	shop.refresh()
+	check(shop.robot_oil_button.text == "Oil joints to 75% / 8 credits" and shop.robot_repair_button.text == "Repair frame to 100% / 30 credits" and shop.robot_oil_button.disabled,"care quotes distinguish the two results even before hoisting")
+	game.state.robot_condition = 90
+	shop.rack_button.pressed.emit()
+	bay.advance_service(2)
+	var care_balance: int = game.state.credits
+	check(shop.robot_oil_button.text == "Oil joints to 100% / 8 credits" and shop.robot_repair_button.text == "Repair frame to 100% / 30 credits","both options respect the cap, exposing the cheaper route")
+	shop.robot_oil_button.pressed.emit()
+	check(game.state.robot_condition == 100 and game.state.credits == care_balance - 8 and shop.robot_oil_button.disabled and shop.robot_repair_button.disabled,"actual care button applies the quoted result and disables further spending at full condition")
+	game.load_progress()
+	check(game.state.robot_condition == 100 and game.state.credits == care_balance - 8,"serviced condition and exactly one debit survive reload")
 	game.state.equipped.erase("robot_paint")
 	game.save_progress()
 	game.load_progress()
