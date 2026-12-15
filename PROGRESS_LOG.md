@@ -17,3 +17,5 @@
 - 2026-12-13 ET: The current robot tab is highlighted; clicking it again no longer discards a part preview. Verified Arms and Paint, one focus payout, and cabin-light persistence in isolated Chrome. Source: `d65bfba`.
 
 - 2026-12-14 ET: Pip's two dockyard services show the resulting condition and price before purchase. Verified one focus payout, one 8-credit service charge, and full condition and lit cabin after reload. Source: a12da46.
+
+- 2026-12-15 ET: Pip’s dockyard buttons now show missing credits before purchase and update when focus pays out. Verified one payout, one oil charge, condition and cabin lights after reload. Source: `15d8c31`.

@@ -147,3 +147,12 @@ Source: `d65bfba`. Godot 4.4.1 import, isolated launch smoke and all 26 headless
 | WEB-14 | Resume a checkpoint, oil joints in the dockyard, restore cabin lights and reload | One completed focus payout (50 to 52 credits, 0 to 1 XP). Oil charged exactly 8 credits and reached 100%; both paid service buttons then disabled. The 44-credit balance, 1 XP, 100% condition and cabin lights persisted after reload. |
 
 Source: a12da46. Godot 4.4.1 import and isolated launch passed; all 26 headless suites passed (703 assertions). Verified the actual compiled export in rendered cloud Chrome at 1363 × 936 using a synthetic save with 14 seconds remaining in a one-minute focus session. Native layout sizes, Windows and physical controller were not verified.
+
+### Robot care affordability
+
+| ID | Scenario | Result |
+| --- | --- | --- |
+| SHOP-08 | Hoist Pip at 90% condition with six credits | The prior rendered build accepted the oil button click and then refused the purchase. The corrected build marks both buttons unavailable and shows shortfalls of 2 and 24 credits. |
+| WEB-15 | Resume a one-minute focus checkpoint with 14 seconds left, then visit robot service | A single payout increased credits from 6 to 8 and XP from 0 to 1 without leaving the dockyard. Oil enabled and frame repair stayed unavailable, 22 credits short. Oil charged exactly 8 and brought Pip to 100%. After installing free cabin lights and reloading, the 0-credit balance, 1 XP, 100% robot condition, and cabin lights persisted. |
+
+Source: `15d8c31`. Godot 4.4.1 import and headless launch smoke passed, along with all 26 suites (705 assertions). Verified actual compiled Web output in rendered cloud Chrome at 1363 × 936 using a synthetic save, with no game-origin console errors observed. Native layout targets, Windows hardware and a physical controller were not verified.

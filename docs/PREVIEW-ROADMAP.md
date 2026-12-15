@@ -59,3 +59,5 @@ The Fit ship control only appears with ship upgrades. The robot angle buttons re
 The dockyard highlights the active robot category. Clicking that category again keeps the preview; switching categories resets it to the equipped design. A longer soak and smaller-window navigation remain separate checks.
 
 The dockyard quotes Pip's capped condition after each service before spending credits, using the same calculation as purchase. Keep service optional and the hoist gate unchanged.
+
+Robot service now shows how many credits each unavailable option is short. An isolated rendered playtest covered the exact oil price unlocking on a focus payout. The wider dockyard soak and native layout targets remain open.
