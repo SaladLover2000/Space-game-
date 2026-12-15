@@ -16,6 +16,7 @@ var turn_buttons: Array[Button] = []
 var hull_patch_button: Button
 var robot_oil_button: Button
 var robot_repair_button: Button
+var robot_credit_note: Label
 var fit_ship_button: Button
 var rack_button: Button
 var rack_status: Label
@@ -157,6 +158,7 @@ func _ready() -> void:
 	hull_patch_button = button(sidebar,"Patch hull / %d credits" % Game.balance.hull_patch_price,func(): feedback.text = Game.patch_hull().message; refresh())
 	robot_oil_button = button(sidebar,"",func(): care_robot(false))
 	robot_repair_button = button(sidebar,"",func(): care_robot(true))
+	robot_credit_note = text(sidebar,"",14)
 	button(sidebar,"Use equipped design",clear_preview)
 	graffiti_panel = VBoxContainer.new()
 	sidebar.add_child(graffiti_panel)
@@ -289,8 +291,18 @@ func refresh() -> void:
 	if not needs_service:
 		robot_oil_button.text = "Joints serviced"
 		robot_repair_button.text = "Frame serviced"
-	robot_oil_button.disabled = not robot_preview.service_ready() or not needs_service
-	robot_repair_button.disabled = robot_oil_button.disabled
+	var racked_for_care: bool = robot_preview.service_ready() and needs_service
+	var oil_short: int = maxi(0, int(oil.price) - Game.state.credits)
+	var repair_short: int = maxi(0, int(repair.price) - Game.state.credits)
+	robot_oil_button.disabled = not racked_for_care or oil_short > 0
+	robot_repair_button.disabled = not racked_for_care or repair_short > 0
+	var credit_notes := PackedStringArray()
+	if oil_short > 0:
+		credit_notes.append("Oil: %d short" % oil_short)
+	if repair_short > 0:
+		credit_notes.append("Frame: %d short" % repair_short)
+	robot_credit_note.text = "Credits needed | " + "   /   ".join(credit_notes)
+	robot_credit_note.visible = robot_mode and racked_for_care and not credit_notes.is_empty()
 	engine_title.text = "Robot condition / %d%%" % Game.state.robot_condition if robot_mode else "Engine condition / Hull %d%%" % Game.state.hull_integrity
 	condition.value = Game.state.robot_condition if robot_mode else Game.state.engine_condition
 	condition.visible = true

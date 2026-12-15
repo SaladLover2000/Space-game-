@@ -123,6 +123,15 @@ func run() -> void:
 	game.state.robot_condition = 90
 	shop.rack_button.pressed.emit()
 	bay.advance_service(2)
+	var earned_balance: int = game.state.credits
+	game.state.credits = 6
+	game.changed.emit()
+	check(shop.robot_oil_button.disabled and shop.robot_repair_button.disabled, "both services are disabled when neither is affordable")
+	game.state.credits = 8
+	game.changed.emit()
+	check(not shop.robot_oil_button.disabled and shop.robot_repair_button.disabled, "a focus credit update enables only the affordable service at the exact price")
+	game.state.credits = earned_balance
+	game.changed.emit()
 	var care_balance: int = game.state.credits
 	check(shop.robot_oil_button.text == "Oil joints to 100% / 8 credits" and shop.robot_repair_button.text == "Repair frame to 100% / 30 credits","both options respect the cap, exposing the cheaper route")
 	shop.robot_oil_button.pressed.emit()
